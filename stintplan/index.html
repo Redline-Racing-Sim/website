@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme=localStorage.getItem("crtg-theme")||"dark"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRTG Stintplaner</title>
+<style>
+.pageHead{padding:12px 8vw 0}
+.pageHead h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:clamp(2rem,4vw,3rem);margin:0}
+.pageBody{padding:36px 8vw 10vh}
+.devLayout{display:grid;grid-template-columns:260px 1fr;gap:40px;align-items:start}
+@media(max-width:960px){.devLayout{grid-template-columns:minmax(0,1fr)}}
+body.ro .devLayout{grid-template-columns:minmax(0,1fr)}
+body.ro .devSidebar{display:none}
+.devSidebar{background:var(--panel2);border-radius:8px;padding:22px}
+.devBadge{display:inline-block;font-family:var(--disp);font-weight:600;font-size:.82rem;text-transform:uppercase;color:var(--vi);background:rgba(162,50,207,.14);border-radius:999px;padding:4px 12px;margin-bottom:18px}
+.sideBtn{display:block;width:100%;background:var(--panel);color:var(--text);border:none;border-radius:8px;padding:10px 14px;margin-bottom:10px;font-size:.92rem;text-align:left;transition:background 160ms ease,transform 120ms ease-out}
+.sideBtn:hover{background:var(--line)}
+.sideBtn:active{transform:scale(.98)}
+.devSidebar .fieldGroup{font-size:.82rem;margin:18px 0 8px}
+.devSidebar .fieldGroup:first-child{margin-top:0}
+.devSidebar .field{margin-bottom:14px}
+.devSidebar .field input,.devSidebar select.trackSelect{padding:9px 10px;font-size:.92rem}
+.fieldGroup{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:.95rem;color:var(--mute);margin:24px 0 10px;letter-spacing:.02em}
+.fieldRow{display:flex;gap:14px}
+.fieldRow .field{flex:1;min-width:0}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:.88rem;color:var(--mute);margin-bottom:6px}
+.field input{width:100%;background:var(--panel);border:none;border-radius:3px;color:var(--text);font:1rem var(--mono);padding:11px 12px}
+.trackSelect{width:100%;background:var(--panel);border:none;border-radius:3px;color:var(--text);font:1rem var(--body);padding:11px 12px;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238f98bd' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+.trackSelect:focus,.field input:focus{outline:2px solid var(--cy);outline-offset:1px}
+.fieldHint{color:var(--mute);font-size:.875rem;line-height:1.5;margin:5px 2px 0}
+.addBtn{display:inline-block;background:var(--vi);color:#fff;border:none;border-radius:999px;padding:11px 22px;font-weight:600;white-space:nowrap;text-align:center;transition:background 160ms ease,transform 120ms ease-out}
+.addBtn:hover{background:#b34de0}
+.addBtn:active{transform:scale(.97)}
+.addBtn:disabled{opacity:.45;cursor:default}
+.rowBtn{background:var(--panel2);color:var(--text);border:none;border-radius:999px;padding:7px 16px;font-size:.85rem;white-space:nowrap;transition:background 160ms ease,transform 120ms ease-out}
+.rowBtn:hover{background:var(--line)}
+.rowBtn:active{transform:scale(.96)}
+.rowBtn.danger:hover,.sideBtn.danger:hover{color:#ff6b6b}
+.rowBtn:disabled{opacity:.45;cursor:default}
+.evHead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:16px;margin-bottom:28px}
+.evHead h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:clamp(1.5rem,2.4vw,2.1rem);margin:0 0 8px}
+.evMeta{color:var(--mute);font-size:.9rem;margin:0 0 10px}
+.evStats{display:flex;gap:32px;margin-top:18px;flex-wrap:wrap}
+.evStats .n{font-family:var(--mono);font-size:1.5rem;color:var(--gr);font-weight:600;font-variant-numeric:tabular-nums}
+.evStats .l{font-size:.82rem;color:var(--mute);margin-top:2px}
+.pill{font-family:var(--body);font-size:.85rem;font-weight:600;padding:5px 14px;border-radius:999px;background:var(--panel2);display:inline-block}
+.chip{display:inline-flex;flex-direction:column;gap:3px;font-family:var(--mono);background:var(--panel2);border-radius:3px;padding:10px 14px;min-width:92px}
+.chip .v{font-size:1.1rem;color:var(--text);font-variant-numeric:tabular-nums}
+.chip .k{font-size:.72rem;color:var(--mute);margin-top:1px}
+.chipRow{display:flex;gap:10px;flex-wrap:wrap}
+.countdown{background:var(--panel2);border-left:3px solid var(--c,var(--vi));border-radius:6px;padding:16px 20px;margin-bottom:22px}
+.countdown-meta{font-size:.82rem;color:var(--text);margin-bottom:10px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.countdown-label{font-size:.9rem;color:var(--text)}
+.countdown-value{font-family:var(--disp);font-size:1.5rem;font-weight:600;color:var(--c,var(--vi));margin-top:2px}
+.countdown-sub{font-size:.82rem;color:var(--text);margin-top:6px}
+.hourgrid.compact{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:7px;margin-top:22px}
+.hourcell{background:var(--panel2);padding:9px 11px;min-height:56px;border-radius:6px;transition:background 160ms ease;box-shadow:inset 3px 0 0 var(--line)}
+.hourcell.hit{cursor:pointer}
+.hourcell.hit:hover,.hourcell.hit:focus-visible{background:#212852;box-shadow:inset 0 0 0 1px var(--vi);outline:none}
+.hourcell .hr{font-family:var(--mono);font-size:.82rem;color:var(--text);font-weight:600}
+.hourcell .who{font-size:1rem;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hourcell select{margin-top:4px;width:100%;font-size:.78rem;padding:4px 6px;background:var(--panel);border:none;border-radius:3px;color:var(--text)}
+.hourcell.free{background:var(--panel2);box-shadow:inset 3px 0 0 var(--mute)}
+.hourcell.free .who{color:var(--mute);font-style:italic}
+.hourcell.mine{background:rgba(9,142,223,.16);box-shadow:inset 3px 0 0 var(--cy)}
+.hourcell.other{background:rgba(162,50,207,.16);box-shadow:inset 3px 0 0 var(--vi)}
+.hourcell.other .who{color:var(--vi)}
+.hourcell.past{opacity:.5;filter:grayscale(.5)}
+.hourcell.past .who{color:var(--mute)}
+.hourcell.live{box-shadow:inset 0 0 0 2px var(--cy)}
+.hourcell.mine .who{color:var(--cy);font-weight:600}
+.hourcell .fu{font-family:var(--mono);font-size:.68rem;color:var(--mute);margin-top:2px}
+.meineLayout{display:grid;grid-template-columns:1.3fr .9fr;gap:52px;align-items:start}
+@media(max-width:1100px){.meineLayout{grid-template-columns:1fr}#stintTrackCol{order:-1}}
+.planLegend{display:flex;gap:20px;flex-wrap:wrap;margin-top:24px;font-size:.85rem;color:var(--mute)}
+.planLegend span{display:flex;align-items:center;gap:7px}
+.planLegend .dot{width:10px;height:10px;border-radius:50%;background:var(--panel2);display:inline-block}
+.planLegend .dot.free{background:var(--panel2);box-shadow:inset 0 0 0 1.5px var(--mute)}
+.planLegend .dot.mine{background:var(--cy)}
+.planLegend .dot.other{background:var(--vi)}
+.planLegend .dot.past{background:var(--panel2);opacity:.4}
+.calcNote{color:var(--mute);font-size:.86rem;line-height:1.6;margin:22px 0}
+.planActions{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}
+.empty{color:var(--mute);padding:20px 0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--cy);padding:8px 16px;border-radius:999px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9;max-width:92vw;text-align:center}
+#toast.on{opacity:1}
+@media print{
+@page{size:A4 portrait;margin:14mm}
+body{background:#fff;color:#111;font-size:12pt}
+.devSidebar,.planActions,.kerb,.tireBand,#toast,#stintTrackCol{display:none!important}
+.pageHead,.pageBody{padding:0}
+.devLayout{display:block}
+.pageHead h2{color:#111;font-size:22pt}
+.hourcell{background:#fff;border:1px solid #bbb;box-shadow:none;break-inside:avoid}
+.hourcell select{display:none}
+}
+.carDot{offset-rotate:0deg;offset-distance:0%;animation:driveAlong 16s linear infinite}
+@keyframes driveAlong{to{offset-distance:100%}}
+@media(prefers-reduced-motion:reduce){.carDot{display:none}}
+</style>
+<link rel="stylesheet" href="../shared.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs><clipPath id="logoClip" clipPathUnits="userSpaceOnUse"><circle cx="0" cy="0" r="7.5"/></clipPath></defs></svg>
+<main>
+<div class="pageHead"><h2>Stintplaner</h2></div>
+<div class="kerb"></div>
+<div class="pageBody">
+<div class="devLayout">
+<aside class="devSidebar">
+  <div class="devBadge">Developer-Bereich</div>
+  <div class="fieldGroup">Event</div>
+  <button id="fNew" type="button" class="go sideBtn">Neues Event</button>
+  <button id="fEdit" type="button" class="go sideBtn">Ausgewähltes bearbeiten</button>
+  <button id="fDel" type="button" class="go sideBtn danger">Ausgewähltes löschen</button>
+  <p class="fieldHint">Löschen entfernt das Event unwiderruflich inkl. aller Stints — unabhängig vom Status.</p>
+  <div class="field"><label for="fName">Name</label><input id="fName" placeholder="z. B. 6H Spa"></div>
+  <div class="field"><label for="fTrack">Strecke</label><select class="trackSelect" id="fTrack"></select></div>
+  <div class="field"><label for="fClass">Klasse</label><select class="trackSelect" id="fClass"><option value="GT2">GT2</option><option value="GT3">GT3</option><option value="GT4">GT4</option><option value="CUP">CUP</option><option value="ST">ST</option><option value="CHL">CHL</option><option value="TCX">TCX</option></select></div>
+  <div class="fieldRow">
+    <div class="field"><label for="fStart">Start (lokal)</label><input id="fStart" type="datetime-local"></div>
+    <div class="field"><label for="fHours">Dauer (h)</label><select class="trackSelect" id="fHours"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option><option value="11">11</option><option value="12">12</option><option value="13">13</option><option value="14">14</option><option value="15">15</option><option value="16">16</option><option value="17">17</option><option value="18">18</option><option value="19">19</option><option value="20">20</option><option value="21">21</option><option value="22">22</option><option value="23">23</option><option value="24">24</option></select></div>
+  </div>
+  <div class="fieldGroup">Anmeldefenster</div>
+  <div class="fieldRow">
+    <div class="field"><label for="fOpenD">Tage vorher öffnen</label><input id="fOpenD" type="number" min="0" step="0.5"></div>
+    <div class="field"><label for="fCloseD">Tage vorher schließen</label><input id="fCloseD" type="number" min="0" step="0.5"></div>
+  </div>
+  <p class="fieldHint" id="fPrev"></p>
+  <div class="fieldRow">
+    <div class="field"><label for="fOpenAt">Öffnet (direkt, optional)</label><input id="fOpenAt" type="datetime-local"></div>
+    <div class="field"><label for="fCloseAt">Schließt (direkt, optional)</label><input id="fCloseAt" type="datetime-local"></div>
+  </div>
+  <div class="fieldGroup">Sprit</div>
+  <div class="field"><label for="fLap">Rundenzeit (m:ss.x)</label><input id="fLap" placeholder="1:48.5"></div>
+  <div class="fieldRow">
+    <div class="field"><label for="fCons">Verbrauch/Runde (L)</label><input id="fCons" type="number" step="0.01" min="0"></div>
+    <div class="field"><label for="fTank">Tank (L)</label><input id="fTank" type="number" step="1" min="0"></div>
+  </div>
+  <div class="field"><label for="fRes">Reserve (Runden)</label><input id="fRes" type="number" step="1" min="0" placeholder="1"></div>
+  <div class="fieldGroup">Erinnerungen &amp; Discord</div>
+  <div class="field"><label for="fLead">Erinnerungsstufen (Minuten vorher, kommagetrennt)</label><input id="fLead" placeholder="1440,120,20"><p class="fieldHint">* legt fest, wie viele Minuten vor dem Start erinnert wird — 1440 = 1 Tag, 120 = 2 Std, 20 = 20 Min vorher.</p></div>
+  <div class="fieldRow">
+    <div class="field"><label for="fVoice">Voice-Kanal-ID (optional)</label><input id="fVoice" placeholder="Server-Standard"></div>
+  </div>
+  <button class="go addBtn" id="fSave" style="width:100%;margin-top:8px">Event anlegen</button>
+  <p class="fieldHint" id="fHint"></p>
+</aside>
+<div>
+  <div class="field" style="max-width:380px"><label for="evSel">Event</label><select class="trackSelect" id="evSel"><option value="">Lädt …</option></select></div>
+  <div id="view"></div>
+</div>
+</div>
+</div>
+</main>
+<div class="tireBand"><img src="../img/tires.jpg" alt="Renn-Slicks auf Felgen, Boxengasse"></div>
+<div id="toast" role="status"></div>
+
+<script src="../tracks-data.js"></script>
+<script>
+const TRACKS=["Barcelona","Brands Hatch","Circuit of the Americas","Donington Park","Hungaroring","Imola","Indianapolis","Kyalami","Laguna Seca","Misano","Monza","Mount Panorama (Bathurst)","Nürburgring","Nürburgring Nordschleife 24H","Oulton Park","Paul Ricard","Red Bull Ring","Silverstone","Snetterton","Spa-Francorchamps","Suzuka","Valencia","Watkins Glen","Zandvoort","Zolder"];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+// Server-Antworten: immer JSON, Fehler als {error}. Timestamps kommen als UTC-ISO rein und raus.
+async function api(path,opt){
+  const r=await fetch(path,Object.assign({credentials:"same-origin"},opt));
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||("Fehler "+r.status));
+  return d;
+}
+const body=(method,obj)=>({method,headers:{"Content-Type":"application/json"},body:JSON.stringify(obj||{})});
+const T=iso=>new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const DT=iso=>new Date(iso).toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+const D=iso=>new Date(iso).toLocaleDateString([],{day:"2-digit",month:"2-digit",year:"numeric"});
+const toInput=iso=>{const d=new Date(iso);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+
+let ME=null,ADMIN=false,EVENTS=[],EV=null,DETAIL=null,USERS=[],openCell=null,editId=null;
+
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)}
+
+// Spiegelt eventPhase() aus api/index.js: /api/admin/events liefert keine Phase mit,
+// und die Phase von /api/events veraltet, solange die Seite offen bleibt.
+function phaseOf(e,now){
+  if(!e)return null;
+  if(e.status==="draft"||e.status==="locked"||e.status==="done"||e.status==="cancelled")return e.status;
+  if(e.status==="assigning")return "after_signup";
+  if(now<new Date(e.signup_opens_at))return "before_signup";
+  if(now<=new Date(e.signup_closes_at))return "signup_open";
+  return "after_signup";
+}
+const STATUS={draft:"Entwurf",signup:"Anmeldung",assigning:"Verteilung",locked:"Festgeschrieben",done:"Gelaufen",cancelled:"Abgesagt"};
+const STATUS_COLOR={draft:"var(--mute)",signup:"var(--vi)",assigning:"var(--cy)",locked:"#3ddc97",done:"var(--mute)",cancelled:"#ff5d6c"};
+
+// Fallback nur noch für den Fall, dass der Detail-Fetch selbst fehlschlägt (Netzwerk-/
+// Serverfehler) und DETAIL deshalb null bleibt – die Admin-Detailroute liefert Entwürfe
+// inzwischen korrekt mit aus, das ist also kein Grund mehr für diesen Fallback.
+function stints(){
+  if(DETAIL)return DETAIL.stints;
+  if(!EV)return [];
+  const t0=new Date(EV.start_at).getTime(),a=[];
+  for(let i=0;i<EV.duration_minutes/60;i++)a.push({
+    number:i+1,start_at:new Date(t0+i*36e5).toISOString(),end_at:new Date(t0+(i+1)*36e5).toISOString(),
+    fuel_liters:null,pit_stops:0,assigned_user:null,
+  });
+  return a;
+}
+const isMine=s=>!!(s.assigned_user&&ME&&((ME.discord_id&&s.assigned_user.discord_id===ME.discord_id)||s.assigned_user.display_name===ME.display_name));
+const userLabel=u=>u.car_number!=null?"#"+u.car_number+" "+u.display_name:u.display_name;
+const userIdOf=s=>{
+  if(!s.assigned_user)return "";
+  const u=USERS.find(x=>x.discord_id&&x.discord_id===s.assigned_user.discord_id)||USERS.find(x=>x.display_name===s.assigned_user.display_name);
+  return u?u.id:"";
+};
+
+function renderBanner(){
+  const el=$("banner");
+  if(!el||!EV)return;
+  const now=new Date(),ph=phaseOf(EV,now);
+  const meta='<div class="countdown-meta">'+esc(EV.track)+(EV.car_class?" · "+esc(EV.car_class):"")+" · Start "+esc(DT(EV.start_at))
+    +(EV.reminder_lead_times?" · Erinnerungen "+esc(EV.reminder_lead_times.join(", "))+" min":"")+"</div>";
+  const set=(c,label,value,sub)=>{el.style.setProperty("--c",c);el.innerHTML=meta+'<div class="countdown-label">'+label+'</div><div class="countdown-value">'+value+'</div>'+(sub?'<div class="countdown-sub">'+sub+'</div>':"")};
+  if(ph==="draft")return set("var(--mute)","Entwurf","Nicht veröffentlicht","Noch nicht veröffentlicht – nur für Admins sichtbar.");
+  if(ph==="before_signup")return set("var(--gr)","Anmeldung noch nicht offen",esc(DT(EV.signup_opens_at)),"Öffnet am "+esc(DT(EV.signup_opens_at))+".");
+  if(ph==="signup_open"){
+    const left=new Date(EV.signup_closes_at)-now,mins=Math.max(0,Math.floor(left/60000));
+    const d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
+    const txt=d>0?d+" Tag"+(d===1?"":"en")+", "+h+" Stunde"+(h===1?"":"n"):h>0?h+" Stunde"+(h===1?"":"n")+", "+m+" Minute"+(m===1?"":"n"):m+" Minute"+(m===1?"":"n");
+    return set("var(--gr)","Anmeldung schließt in",esc(txt),"Bis "+esc(DT(EV.signup_closes_at))+" — freie Stunden anklicken.");
+  }
+  if(ph==="after_signup")return set("#ffa94d","Anmeldung geschlossen","Geschlossen","Wer sich nicht einträgt, bekommt was noch frei ist.");
+  if(ph==="locked")return set("#3ddc97","Plan festgeschrieben","Festgeschrieben","Erinnerungen sind erzeugt. Änderungen nur noch durch einen Admin.");
+  if(ph==="done")return set("var(--mute)","Rennen gelaufen","Archiv","Dieser Plan ist Archiv.");
+  return set("#ff5d6c","Abgesagt","Abgesagt","Dieses Event findet nicht statt.");
+}
+
+function renderGrid(){
+  const el=$("grid");
+  if(!el)return;
+  const now=Date.now(),list=stints(),ph=phaseOf(EV,new Date());
+  const canClaim=ph==="signup_open",canRelease=EV.status!=="locked";
+  el.innerHTML=list.map(s=>{
+    const start=new Date(s.start_at).getTime(),end=new Date(s.end_at).getTime();
+    const past=end<=now,live=start<=now&&now<end,mine=isMine(s);
+    const cls=["hourcell"];
+    if(mine)cls.push("mine");else if(!s.assigned_user)cls.push("free");else cls.push("other");
+    if(past)cls.push("past");
+    if(live)cls.push("live");
+    const hit=ADMIN||(!past&&(mine?canRelease:!s.assigned_user&&canClaim));
+    if(hit)cls.push("hit");
+    const name=mine?"Du":s.assigned_user?esc(s.assigned_user.display_name):(past?"frei — verpasst":"frei — eintragen");
+    const liveSuffix=s.assigned_user&&live?" · läuft":"";
+    const sel=ADMIN&&openCell===s.number
+      ?'<select data-as="'+s.number+'" aria-label="Fahrer für Stint '+s.number+'"><option value="">— frei —</option>'
+        +USERS.map(u=>'<option value="'+u.id+'"'+(u.id===userIdOf(s)?" selected":"")+">"+esc(userLabel(u))+"</option>").join("")+"</select>"
+      :"";
+    const fuel=s.fuel_liters!=null?'<div class="fu">'+esc(String(s.fuel_liters).replace(".",","))+" L"+(s.pit_stops?" · "+s.pit_stops+" Zwischenstopp"+(s.pit_stops===1?"":"s"):"")+"</div>":"";
+    const hitAttrs=hit?' role="button" tabindex="0"':"";
+    return '<div class="'+cls.join(" ")+'" data-n="'+s.number+'"'+hitAttrs+'><div class="hr">S'+s.number+' · '+esc(T(s.start_at))+'</div><div class="who">'+name+liveSuffix+"</div>"+fuel+sel+"</div>";
+  }).join("");
+}
+
+function renderView(){
+  const v=$("view");
+  if(!EV){v.innerHTML='<p class="empty">Kein Event vorhanden.</p>';return}
+  const list=stints(),assigned=list.filter(s=>s.assigned_user).length,mine=list.filter(isMine).length;
+  const stat=(b,l,accent)=>'<div><div class="n'+(accent?" vi":"")+'">'+b+'</div><div class="l">'+l+"</div></div>";
+  const chips=(EV.lap_seconds>0||EV.fuel_cons_per_lap>0||EV.tank_liters>0)
+    ?'<div class="chipRow">'
+      +(EV.lap_seconds>0?'<div class="chip"><span class="v">'+EV.lap_seconds+'s</span><span class="k">Rundenzeit</span></div>':"")
+      +(EV.fuel_cons_per_lap>0?'<div class="chip"><span class="v">'+EV.fuel_cons_per_lap+'L</span><span class="k">Verbrauch/Runde</span></div>':"")
+      +(EV.tank_liters>0?'<div class="chip"><span class="v">'+EV.tank_liters+'L</span><span class="k">Tank</span></div>':"")
+      +"</div>":"";
+  v.innerHTML='<div class="meineLayout"><div>'
+    +'<div class="evHead"><div><h2>'+esc(EV.name)+'</h2>'
+    +'<span class="pill" style="color:'+STATUS_COLOR[EV.status]+'">'+STATUS[EV.status]+"</span>"
+    +'<div class="evStats">'+stat(EV.duration_minutes/60+"h","Renndauer")+stat(assigned+"/"+list.length,"Stints belegt")+stat(mine,"davon deine",true)+"</div>"
+    +"</div>"+chips+"</div>"
+    +'<div class="countdown" id="banner"></div>'
+    +'<div class="hourgrid compact" id="grid"></div>'
+    +'</div><div id="stintTrackCol"></div></div>'
+    +'<div class="planLegend"><span><i class="dot free"></i>frei</span><span><i class="dot mine"></i>deine Stunde</span>'
+    +'<span><i class="dot other"></i>anderer Fahrer</span><span><i class="dot past"></i>vorbei (blass)</span></div>'
+    +'<p class="calcNote" id="gridHint"></p><div class="planActions" id="evActions"></div>';
+  renderBanner();renderGrid();renderTrackVisual();
+
+  const ph=phaseOf(EV,new Date());
+  $("gridHint").textContent=ADMIN
+    ?"Admin: Feld anklicken, um einen Fahrer direkt zuzuweisen oder freizugeben — jederzeit, unabhängig vom Anmeldefenster."
+    :ph==="signup_open"?"Freie Stunde anklicken = eintragen. Eigene Stunde anklicken = wieder freigeben."
+    :ph==="before_signup"?"Sobald die Anmeldung öffnet, kannst du hier freie Stunden anklicken."
+    :EV.status==="locked"?"Der Plan ist festgeschrieben.":"Eintragen ist nur während des Anmeldefensters möglich.";
+
+  if(!ADMIN)return;
+  const now=new Date();
+  const btn=(id,txt,on,cls)=>'<button type="button" id="'+id+'" class="go '+(cls||"rowBtn")+'"'+(on?"":" disabled")+">"+txt+"</button>";
+  const closed=!!EV.signup_closes_at&&now>=new Date(EV.signup_closes_at);
+  $("evActions").innerHTML=
+    (EV.status==="draft"?btn("doPub","Veröffentlichen",true,"addBtn"):"")
+    +(EV.status==="signup"?btn("doDist","Freie Stints verteilen",closed,"rowBtn"):"")
+    +(EV.status==="signup"||EV.status==="assigning"?btn("doLock","Plan festschreiben",true,"addBtn"):"")
+    +btn("doDel","Löschen",true,"rowBtn danger")
+    +(EV.status==="signup"||EV.status==="assigning"||EV.status==="locked"?btn("doCancel","Absagen",true,"rowBtn danger"):"");
+  if($("doPub"))$("doPub").onclick=()=>act("publish","Event veröffentlichen? Danach ist die Anmeldung sichtbar.");
+  if($("doDist"))$("doDist").onclick=()=>act("distribute","Freie Stints automatisch auf Fahrer ohne Stint verteilen?");
+  if($("doLock"))$("doLock").onclick=()=>act("lock","Plan festschreiben? Danach werden die Discord-Erinnerungen erzeugt.");
+  if($("doDel"))$("doDel").onclick=()=>doDeleteEvent();
+  if($("doCancel"))$("doCancel").onclick=()=>doCancelEvent();
+}
+
+function renderTrackVisual(){
+  const m=$("stintTrackCol");if(!m)return;
+  const slug=typeof TRACK_SLUG!=="undefined"&&TRACK_SLUG[EV.track];
+  const t=slug&&TRACKS_DATA[slug];
+  if(!t){m.innerHTML="";return}
+  if(t.image){
+    m.innerHTML='<div style="display:flex;flex-direction:column;align-items:center">'
+      +'<svg viewBox="'+t.imageViewBox+'" style="max-width:100%;max-height:520px;width:auto;height:auto;overflow:visible">'
+      +'<image href="../'+t.image+'" x="0" y="0" width="960" height="888"/>'
+      +'<g class="carDot" style="offset-path:path(\''+t.paths[0].replace(/'/g,"\\'")+'\')"><circle r="9.5" fill="var(--bg)" style="filter:drop-shadow(0 0 4px var(--cy)) drop-shadow(0 0 10px var(--cy)) drop-shadow(0 0 18px var(--cy))"/><circle r="9.5" fill="none" stroke="var(--cy)" stroke-width="1.5"/><image href="../icon.png" x="-7.5" y="-7.5" width="15" height="15" clip-path="url(#logoClip)"/></g></svg>'
+      +'<div style="font-size:.85rem;color:var(--mute);text-align:center;margin-top:6px">'+esc(t.name)+'</div></div>';
+    return;
+  }
+  const corners=t.corners.map(c=>'<circle cx="'+c[0]+'" cy="'+c[1]+'" r="3.5" style="fill:var(--vi)"/>'
+    +'<text x="'+c[0]+'" y="'+(c[1]-7)+'" style="font-family:var(--mono);font-size:8px;fill:var(--mute);text-anchor:middle">'+esc(c[2])+'</text>').join("");
+  const carD=t.paths[0].replace(/'/g,"\\'");
+  m.innerHTML='<div style="display:flex;flex-direction:column;align-items:center">'
+    +'<svg viewBox="'+t.viewBox+'" style="max-width:100%;max-height:520px;width:auto;height:auto;opacity:.95;overflow:visible">'
+    +'<path style="fill:none;stroke:var(--line);stroke-width:16;stroke-linecap:round;stroke-linejoin:round" d="'+t.paths[0]+'"/>'
+    +'<g class="carDot" style="offset-path:path(\''+carD+'\')"><circle r="9.5" fill="var(--bg)" style="filter:drop-shadow(0 0 4px var(--cy)) drop-shadow(0 0 10px var(--cy)) drop-shadow(0 0 18px var(--cy))"/><circle r="9.5" fill="none" stroke="var(--cy)" stroke-width="1.5"/><image href="../icon.png" x="-7.5" y="-7.5" width="15" height="15" clip-path="url(#logoClip)"/></g>'
+    +corners+'</svg><div style="font-size:.85rem;color:var(--mute);text-align:center;margin-top:6px">'+esc(t.name)+'</div></div>';
+}
+
+async function doDeleteEvent(){
+  if(!confirm("Entwurf \""+EV.name+"\" unwiderruflich löschen?"))return;
+  try{await api("/api/admin/events/"+EV.id,body("DELETE"));toast("Gelöscht ✓");await load()}
+  catch(e){toast(e.message)}
+}
+async function doCancelEvent(){
+  if(!confirm("Event \""+EV.name+"\" absagen? Fahrer werden nicht automatisch benachrichtigt."))return;
+  try{await api("/api/admin/events/"+EV.id,body("PATCH",{status:"cancelled"}));toast("Abgesagt ✓");await load(EV.id)}
+  catch(e){toast(e.message)}
+}
+
+async function act(what,ask){
+  if(!confirm(ask))return;
+  try{
+    const r=await api("/api/admin/events/"+EV.id+"/"+what,body("POST"));
+    toast(what==="distribute"?"Verteilt: "+(r.assigned!=null?r.assigned+" Stints":"fertig"):"Erledigt ✓");
+    await load(EV.id);
+  }catch(e){toast(e.message)}
+}
+
+async function claim(n){
+  try{await api("/api/events/"+EV.id+"/stints/"+n+"/claim",body("POST"));await load(EV.id);toast("Eingetragen ✓")}
+  catch(e){toast(e.message);await load(EV.id)}
+}
+async function release(n){
+  if(!confirm("Stunde "+n+" wieder freigeben?"))return;
+  try{await api("/api/events/"+EV.id+"/stints/"+n+"/claim",body("DELETE"));await load(EV.id);toast("Freigegeben ✓")}
+  catch(e){toast(e.message);await load(EV.id)}
+}
+async function assign(n,userId){
+  try{
+    await api("/api/admin/events/"+EV.id+"/stints/"+n,body("PATCH",{assigned_user_id:userId===""?null:+userId}));
+    openCell=null;await load(EV.id);toast("Zugewiesen ✓");
+  }catch(e){toast(e.message)}
+}
+
+// Gemeinsame Logik für Klick UND Tastatur (Enter/Leertaste) auf eine Zelle –
+// nur eine Stelle, die claim/release/assign auslöst.
+function activateCell(cell){
+  if(!cell||!EV)return;
+  const n=+cell.dataset.n,s=stints().find(x=>x.number===n);
+  if(!s)return;
+  if(ADMIN){
+    openCell=openCell===n?null:n;renderGrid();
+    // renderGrid() setzt die Zelle per innerHTML neu, das <select> hat also nie den Fokus
+    // der Zelle geerbt -> ohne .focus() braucht es einen zweiten Klick, um es zu öffnen.
+    if(openCell===n)$("view").querySelector('select[data-as="'+n+'"]')?.focus();
+    return;
+  }
+  if(new Date(s.end_at)<=new Date())return;
+  if(isMine(s))return EV.status==="locked"?toast("Plan ist festgeschrieben."):release(n);
+  if(s.assigned_user)return toast("Diese Stunde hat schon "+s.assigned_user.display_name+".");
+  if(phaseOf(EV,new Date())!=="signup_open")return toast("Eintragen ist nur während des Anmeldefensters möglich.");
+  claim(n);
+}
+$("view").onclick=e=>{
+  if(e.target.tagName==="SELECT"||e.target.tagName==="OPTION")return;
+  activateCell(e.target.closest(".hourcell"));
+};
+$("view").onkeydown=e=>{
+  if(e.key!=="Enter"&&e.key!==" "&&e.key!=="Spacebar")return;
+  if(e.target.tagName==="SELECT"||e.target.tagName==="OPTION")return;
+  const cell=e.target.closest(".hourcell");
+  if(!cell||!cell.classList.contains("hit"))return;
+  e.preventDefault();
+  activateCell(cell);
+};
+$("view").onchange=e=>{const n=e.target.dataset.as;if(n!==undefined)assign(+n,e.target.value)};
+
+// --- Admin-Formular -------------------------------------------------------
+function fillForm(e){
+  editId=e?e.id:null;
+  $("fName").value=e?e.name:"";
+  $("fTrack").value=e&&TRACKS.includes(e.track)?e.track:"Spa-Francorchamps";
+  $("fClass").value=e&&e.car_class?e.car_class:"GT3";
+  $("fStart").value=e?toInput(e.start_at):"";
+  $("fHours").value=e?e.duration_minutes/60:"";
+  $("fOpenD").value=e&&e.signup_opens_offset_minutes!=null?e.signup_opens_offset_minutes/1440:e?"":7;
+  $("fCloseD").value=e&&e.signup_closes_offset_minutes!=null?e.signup_closes_offset_minutes/1440:e?"":2;
+  $("fOpenAt").value=e&&e.signup_opens_offset_minutes==null&&e.signup_opens_at?toInput(e.signup_opens_at):"";
+  $("fCloseAt").value=e&&e.signup_closes_offset_minutes==null&&e.signup_closes_at?toInput(e.signup_closes_at):"";
+  $("fLap").value=e&&e.lap_seconds!=null?Math.floor(e.lap_seconds/60)+":"+(e.lap_seconds%60<10?"0":"")+(Math.round(e.lap_seconds%60*10)/10):"";
+  $("fCons").value=e&&e.fuel_cons_per_lap!=null?e.fuel_cons_per_lap:"";
+  $("fTank").value=e&&e.tank_liters!=null?e.tank_liters:"";
+  $("fRes").value=e&&e.fuel_reserve_laps!=null?e.fuel_reserve_laps:"";
+  $("fLead").value=e&&e.reminder_lead_times?e.reminder_lead_times.join(","):"1440,120,20";
+  $("fVoice").value=e&&e.voice_channel_id?e.voice_channel_id:"";
+  $("fSave").textContent=editId?"Änderungen speichern":"Event anlegen";
+  $("fHint").textContent=editId?"Bearbeitet: „"+e.name+"“.":"Neues Event. Nach dem Anlegen entstehen die Stunden-Stints automatisch.";
+  preview();
+}
+function preview(){
+  const st=$("fStart").value,p=(d,at,lab)=>{
+    if(at)return lab+" "+DT(new Date(at).toISOString());
+    const v=parseFloat(d);
+    if(!st||!(v>=0))return lab+" –";
+    return lab+" "+DT(new Date(new Date(st).getTime()-v*1440*60000).toISOString());
+  };
+  $("fPrev").textContent=p($("fOpenD").value,$("fOpenAt").value,"Öffnet:")+" · "+p($("fCloseD").value,$("fCloseAt").value,"Schließt:");
+}
+function formBody(){
+  const start=$("fStart").value;
+  if(!$("fName").value.trim())throw new Error("Name fehlt.");
+  if(!start)throw new Error("Startzeit fehlt.");
+  const h=+$("fHours").value;
+  if(!Number.isInteger(h)||h<1)throw new Error("Dauer in ganzen Stunden angeben (mindestens 1).");
+  const lap=$("fLap").value.trim();
+  // Muss zu api/_lib/fuel.js lapSeconds() passen (m:ss.x ODER reine Sekunden), sonst
+  // parst der Server es stillschweigend zu 0 und computeStintFuel() liefert NaN.
+  if(lap&&!/^(\d+:)?\d+([.,]\d+)?$/.test(lap))
+    throw new Error("Rundenzeit ungültig – Format m:ss.x (z. B. 1:48.5) oder Sekunden als Zahl.");
+  const b={
+    name:$("fName").value.trim(),track:$("fTrack").value,car_class:$("fClass").value.trim(),
+    start_at:new Date(start).toISOString(),duration_minutes:h*60,
+    lap_seconds:lap,fuel_cons_per_lap:$("fCons").value,tank_liters:$("fTank").value,
+    fuel_reserve_laps:$("fRes").value===""?1:+$("fRes").value,
+  };
+  [["opens","fOpenD","fOpenAt","Öffnen"],["closes","fCloseD","fCloseAt","Schließen"]].forEach(([k,dId,atId,lab])=>{
+    const at=$(atId).value;
+    if(at){b["signup_"+k+"_at"]=new Date(at).toISOString();b["signup_"+k+"_offset_minutes"]=null}
+    else{
+      const v=parseFloat($(dId).value);
+      if(!(v>=0))throw new Error("Anmeldefenster "+lab+": Tage vorher oder direkte Zeit angeben.");
+      b["signup_"+k+"_offset_minutes"]=Math.round(v*1440);
+    }
+  });
+  const lead=$("fLead").value.trim();
+  if(lead){
+    const arr=lead.split(",").map(s=>parseInt(s.trim(),10));
+    if(!arr.length||arr.some(n=>!Number.isInteger(n)||n<=0))
+      throw new Error("Erinnerungsstufen: kommagetrennte Liste positiver Minuten-Werte angeben (z. B. 1440,120,20).");
+    b.reminder_lead_times=arr;
+  }
+  b.guild_id="1495824847618703370";
+  b.voice_channel_id=$("fVoice").value.trim()||null;
+  return b;
+}
+$("fSave").onclick=async()=>{
+  try{
+    const b=formBody();
+    const ev=editId?await api("/api/admin/events/"+editId,body("PATCH",b)):await api("/api/admin/events",body("POST",b));
+    toast(editId?"Gespeichert ✓":"Event angelegt ✓");
+    editId=ev.id;
+    await load(ev.id);
+  }catch(e){toast(e.message)}
+};
+$("fNew").onclick=()=>fillForm(null);
+$("fEdit").onclick=()=>EV?fillForm(EV):toast("Kein Event ausgewählt.");
+$("fDel").onclick=()=>EV?doDeleteEvent():toast("Kein Event ausgewählt.");
+["fStart","fOpenD","fCloseD","fOpenAt","fCloseAt"].forEach(id=>$(id).oninput=preview);
+
+// --- Laden ---------------------------------------------------------------
+const evLabel=e=>e.name+" · "+e.track+" · "+D(e.start_at)+" · "+STATUS[e.status]
+  +(e.total!=null?" ("+e.assigned+"/"+e.total+")":"");
+async function load(selectId){
+  EVENTS=await api(ADMIN?"/api/admin/events":"/api/events").catch(e=>{toast(e.message);return []});
+  EVENTS.sort((a,b)=>new Date(a.start_at)-new Date(b.start_at));
+  const want=selectId!=null?selectId:(EV?EV.id:null);
+  EV=EVENTS.find(e=>e.id===want)||EVENTS.find(e=>new Date(e.start_at)>=new Date())||EVENTS[0]||null;
+  $("evSel").innerHTML=EVENTS.length
+    ?EVENTS.map(e=>'<option value="'+e.id+'"'+(EV&&e.id===EV.id?" selected":"")+">"+esc(evLabel(e))+"</option>").join("")
+    :'<option value="">Noch kein Event angelegt</option>';
+  openCell=null;
+  DETAIL=null;
+  // Admin sieht Zuweisungen über jedem Status (inkl. draft) via die Admin-Detailroute;
+  // Fahrer bleiben auf dem draft-ausschließenden /api/v1/-Vertrag.
+  const detailUrl=ADMIN?(EV&&"/api/admin/events/"+EV.id):(EV&&EV.status!=="draft"&&"/api/v1/events/"+EV.id);
+  if(detailUrl){
+    try{DETAIL=await api(detailUrl)}catch(e){toast(e.message)}
+  }
+  renderView();
+}
+$("evSel").onchange=e=>load(+e.target.value);
+
+(async function init(){
+  $("fTrack").innerHTML=TRACKS.map(t=>'<option>'+esc(t)+"</option>").join("");
+  ME=await fetch("/api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  ADMIN=!!ME&&ME.role==="admin";
+  if(!ADMIN)document.body.classList.add("ro");
+  if(ADMIN){
+    USERS=await api("/api/admin/users").then(d=>d.users.filter(u=>u.active)).catch(()=>[]);
+    fillForm(null);
+  }
+  const wantEvent=+new URLSearchParams(location.search).get("event");
+  await load(Number.isInteger(wantEvent)&&wantEvent>0?wantEvent:undefined);
+  // Raster mit refreshen, damit anklickbare/gesperrte Zellen nicht veralten, wenn das
+  // Anmeldefenster während einer offenen Seite schließt – aber nicht, während ein Admin
+  // gerade ein Zuweisungs-<select> offen hat (sonst reißt der Tick ihm die Auswahl weg).
+  setInterval(()=>{renderBanner();if(openCell==null)renderGrid();},30000);
+})();
+</script>
+<script src="../nav.js"></script>
+</body>
+</html>
