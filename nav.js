@@ -22,7 +22,7 @@
   navWrap.className="navWrap";
   var nav=document.createElement("nav");
   nav.className="nav";nav.setAttribute("aria-label","Hauptnavigation");
-  nav.innerHTML='<div class="navLeft"><a class="brand" href="'+base+'"><img src="'+base+'icon.png" alt="" width="32" height="32"><span>RRS</span></a><div class="tabs">'+items.map(tab).join("")+'</div></div>';
+  nav.innerHTML='<div class="navLeft"><a class="brand" href="'+base+'"><img src="'+base+'img/logo-wordmark.png" alt="Redline Racing Sim"></a><div class="tabs">'+items.map(tab).join("")+'</div></div>';
   var navRight=document.createElement("div");
   navRight.className="navRight";
   nav.appendChild(navRight);
