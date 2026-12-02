@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-12-02T04:46:26.423Z",
         "reason": "pre-existing .box border-top accent on login card, predates this session; only img src/size changed here"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-02T05:24:16.246Z",
+        "reason": "deliberate signature element (live-timing corner ticker), kept intentionally per this session's taste-skill polish pass; not a generic slop pattern"
       }
     ]
   }
