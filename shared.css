@@ -1,19 +1,18 @@
 /* Gemeinsames Design für alle CRTG-Seiten: Farben, Hintergrund, Navigation, Buttons */
-:root{color-scheme:dark;--bg:#0b0e1b;--panel:#131830;--panel2:#1a2040;--line:#2a3157;--text:#eaedfa;--mute:#8f98bd;--cy:#fb0e12;--vi:#afed09;--gr:#3ddc97;
---navbg:rgba(11,14,27,.9);--navbgSolid:rgba(11,14,27,.97);
+:root{color-scheme:dark;--bg:#0b0e1b;--panel:#131830;--panel2:#1a2040;--line:#2a3157;--text:#eaedfa;--mute:#8f98bd;--cy:#fb0e12;--cyInk:#ff5a5e;--vi:#afed09;--gr:#3ddc97;
+--navbgSolid:#0d1124;
 --disp:"Oswald",system-ui,sans-serif;--body:"Roboto Condensed",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
 :root[data-theme="light"]{color-scheme:light;--bg:#f3f4fa;--panel:#ffffff;--panel2:#edeffa;--line:#d9dcee;--text:#15182c;--mute:#5a5f80;
---navbg:rgba(255,255,255,.88);--navbgSolid:rgba(255,255,255,.97)}
+--cyInk:#d4151c;--navbgSolid:#ffffff}
 html{visibility:hidden}
 html.ready{visibility:visible}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;min-height:100vh;color:var(--text);font:16px/1.45 var(--body);
-background:radial-gradient(900px 520px at 8% -10%,rgba(9,142,223,.17),transparent 60%),radial-gradient(900px 520px at 100% 0,rgba(162,50,207,.19),transparent 60%),var(--bg)}
+body{margin:0;min-height:100vh;color:var(--text);font:16px/1.45 var(--body);background:var(--bg)}
 .btn{display:inline-block;font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:8px 16px;text-decoration:none;cursor:pointer;transition:border-color .15s}
 .btn:hover{border-color:var(--cy)}
-.btn.go{background:linear-gradient(90deg,var(--cy),var(--vi));border-color:transparent;font-weight:600}
+.btn.go{background:#d4151c;color:#fff;border-color:transparent;font-weight:600}
 .navWrap{position:sticky;top:0;z-index:20}
-.nav{display:flex;align-items:center;justify-content:space-between;background:var(--navbg);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;background:var(--navbgSolid);border-bottom:1px solid var(--line)}
 .nav .navLeft{display:flex;align-items:center;gap:36px;min-width:0;padding-left:8vw}
 .nav .brand{display:flex;align-items:center;color:var(--text);text-decoration:none;padding:14px 0;flex:none}
 .nav .brand img{height:28px;width:auto;display:block}
@@ -21,9 +20,9 @@ background:radial-gradient(900px 520px at 8% -10%,rgba(9,142,223,.17),transparen
 .nav .tabs::-webkit-scrollbar{display:none}
 .nav .tabs a{display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid transparent;font-family:var(--body);white-space:nowrap;flex:none;transition:color 160ms ease,border-color 160ms ease,background 160ms ease}
 .nav .tabs a:hover{color:var(--vi)}
-.nav .tabs a.on{color:var(--cy);background:rgba(9,142,223,.08);border-color:var(--cy)}
+.nav .tabs a.on{color:var(--text);background:var(--panel2)}
 .nav svg{width:16px;height:16px;flex:none}
-.ticker{height:30px;overflow:hidden;position:relative;background:var(--panel2);box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.ticker{height:30px;overflow:hidden;position:relative;background:var(--panel2)}
 .ticker .track{display:flex;gap:44px;white-space:nowrap;animation:tick 70s linear infinite;position:absolute;height:30px;align-items:center;padding-left:8vw}
 .ticker span{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;color:var(--mute)}
 .ticker span b{color:var(--text);font-weight:600}
@@ -49,9 +48,10 @@ body{padding-bottom:76px;padding-top:64px}
 .nav .themeToggle:active{transform:scale(.92)}
 .nav .acct{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.9rem;white-space:nowrap;padding:0 0 0 26px}
 .nav .acct .who{color:var(--text)}
-.nav .acct .login,.nav .acct .out{color:var(--cy);background:none;border:1px solid var(--cy);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer}
+.nav .acct .login,.nav .acct .out{color:var(--text);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer;transition:border-color 160ms ease}
+.nav .acct .login:hover,.nav .acct .out:hover{border-color:var(--text)}
 @media(max-width:860px){
-.nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--navbgSolid)}
+.nav{background:var(--navbgSolid)}
 .nav .navRight{padding-right:0;gap:0;flex:none;width:0;overflow:visible}
 .nav .themeToggle{display:none}
 .nav .acct{position:fixed;top:8px;right:10px;max-width:calc(100vw - 20px);background:var(--navbgSolid);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;z-index:30;flex-wrap:wrap;justify-content:flex-end}
