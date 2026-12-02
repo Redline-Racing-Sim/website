@@ -17,12 +17,12 @@
   var root=new URL(base).pathname;
   function tab(i){var on=here===root+i[0];
     return '<a href="'+base+i[0]+'"'+(on?' class="on" aria-current="page"':'')+'><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+i[2]+'</svg><span>'+i[1]+'</span></a>';}
-  var noTicker=/\/(admin|sprit|streamer|nachbesprechung)\/$/.test(here);
+  var noTicker=/\/(admin|sprit|streamer|nachbesprechung|impressum|datenschutz|nutzungsbedingungen)\/$/.test(here);
   var navWrap=document.createElement("div");
   navWrap.className="navWrap";
   var nav=document.createElement("nav");
   nav.className="nav";nav.setAttribute("aria-label","Hauptnavigation");
-  nav.innerHTML='<div class="navLeft"><a class="brand" href="'+base+'"><img src="'+base+'icon.png" alt="" width="32" height="32"><span>CRTG</span></a><div class="tabs">'+items.map(tab).join("")+'</div></div>';
+  nav.innerHTML='<div class="navLeft"><a class="brand" href="'+base+'"><img src="'+base+'icon.png" alt="" width="32" height="32"><span>RRS</span></a><div class="tabs">'+items.map(tab).join("")+'</div></div>';
   var navRight=document.createElement("div");
   navRight.className="navRight";
   nav.appendChild(navRight);
@@ -88,10 +88,11 @@
     });
   })();
   var footer=document.createElement("footer");
-  footer.innerHTML='<div class="footerRow"><div class="footerText"><div class="footerCredit">Created by TheBenniblueTV &amp; Legends Service</div><div class="footerCredit">Inhaber: Noel Mazurek</div></div><div class="footerSocial">'
-    +'<a href="https://whatsapp.com/channel/0029Vb8ABAY7z4kk2DTtdN47" target="_blank" rel="noopener">WhatsApp</a>'
-    +'<a href="https://www.tiktok.com/@chaosracing7" target="_blank" rel="noopener">TikTok</a>'
-    +'<a href="https://discord.gg/qxJRq7Asm" target="_blank" rel="noopener">Discord</a>'
+  footer.innerHTML='<div class="footerRow"><div class="footerText"><div class="footerCredit">Created by TheBenniblueTV &amp; Legends Service</div><div class="footerLinks"><a href="'+base+'impressum/">Impressum</a><a href="'+base+'datenschutz/">Datenschutz</a><a href="'+base+'nutzungsbedingungen/">Nutzungsbedingungen</a></div></div><div class="footerSocial">'
+    // TODO: Social-Links sind noch die vom alten Team — auf die echten Redline Racing Sim Kanäle umstellen.
+    +'<a href="#" target="_blank" rel="noopener">WhatsApp</a>'
+    +'<a href="#" target="_blank" rel="noopener">TikTok</a>'
+    +'<a href="#" target="_blank" rel="noopener">Discord</a>'
     +'</div></div>';
   document.body.appendChild(footer);
   var cookieAck;try{cookieAck=localStorage.getItem("crtg-cookie-ack")}catch(e){cookieAck="1"}
@@ -112,15 +113,16 @@
   (function(){var l=document.createElement("link");l.rel="stylesheet";
     l.href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Roboto+Condensed:ital,wght@0,300;0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap";
     document.head.appendChild(l);})();
-  // Zugriff nur für angemeldete Nutzer: login.html ist die einzige Ausnahme
+  // Zugriff nur für angemeldete Nutzer: login.html und die rechtlichen Pflichtseiten sind Ausnahmen
   var isLogin=/\/login\.html$/.test(location.pathname);
-  if(isLogin){document.documentElement.classList.add("ready");}
+  var isLegal=/\/(impressum|datenschutz|nutzungsbedingungen)\/?$/.test(here);
+  if(isLogin||isLegal){document.documentElement.classList.add("ready");}
   fetch(base+"api/me",{credentials:"same-origin"}).then(function(r){
     if(r.status===401)return {anon:true};
     return r.ok?r.json():null;
   }).catch(function(){return null}).then(function(u){
     if(!u||u.anon){
-      if(!isLogin){location.href=base+"login.html";return;}
+      if(!isLogin&&!isLegal){location.href=base+"login.html";return;}
       var box=document.createElement("div");box.className="acct";
       box.innerHTML='<a class="login" href="'+base+'login.html">Mit Discord anmelden</a>';
       navRight.appendChild(box);
