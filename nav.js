@@ -17,7 +17,7 @@
   var root=new URL(base).pathname;
   function tab(i){var on=here===root+i[0];
     return '<a href="'+base+i[0]+'"'+(on?' class="on" aria-current="page"':'')+'><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+i[2]+'</svg><span>'+i[1]+'</span></a>';}
-  var noTicker=/\/(admin|sprit|streamer|nachbesprechung|impressum|datenschutz|nutzungsbedingungen)\/$/.test(here);
+  var noTicker=/\/(admin|sprit|streamer|nachbesprechung|impressum|datenschutz|nutzungsbedingungen)\/$/.test(here)||/\/login\.html$/.test(location.pathname);
   var navWrap=document.createElement("div");
   navWrap.className="navWrap";
   var nav=document.createElement("nav");
