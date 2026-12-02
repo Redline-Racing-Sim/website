@@ -89,10 +89,8 @@
   })();
   var footer=document.createElement("footer");
   footer.innerHTML='<div class="footerRow"><div class="footerText"><div class="footerCredit">Created by TheBenniblueTV &amp; Legends Service</div><div class="footerLinks"><a href="'+base+'impressum/">Impressum</a><a href="'+base+'datenschutz/">Datenschutz</a><a href="'+base+'nutzungsbedingungen/">Nutzungsbedingungen</a></div></div><div class="footerSocial">'
-    // TODO: Social-Links sind noch die vom alten Team — auf die echten Redline Racing Sim Kanäle umstellen.
-    +'<a href="#" target="_blank" rel="noopener">WhatsApp</a>'
-    +'<a href="#" target="_blank" rel="noopener">TikTok</a>'
-    +'<a href="#" target="_blank" rel="noopener">Discord</a>'
+    +'<a href="https://whatsapp.com/channel/0029Vb9tFOA8PgsKRaTf3F1V" target="_blank" rel="noopener">WhatsApp</a>'
+    +'<a href="https://www.tiktok.com/@redlineracingsim" target="_blank" rel="noopener">TikTok</a>'
     +'</div></div>';
   document.body.appendChild(footer);
   var cookieAck;try{cookieAck=localStorage.getItem("crtg-cookie-ack")}catch(e){cookieAck="1"}
