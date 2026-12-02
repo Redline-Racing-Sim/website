@@ -20,7 +20,7 @@ body{margin:0;min-height:100vh;color:var(--text);font:16px/1.45 var(--body);back
 .nav .tabs::-webkit-scrollbar{display:none}
 .nav .tabs a{display:flex;align-items:center;gap:8px;color:var(--mute);text-decoration:none;padding:8px 14px;border-radius:999px;border:1px solid transparent;font-family:var(--body);white-space:nowrap;flex:none;transition:color 160ms ease,border-color 160ms ease,background 160ms ease}
 .nav .tabs a:hover{color:var(--vi)}
-.nav .tabs a.on{color:var(--text);background:var(--panel2)}
+.nav .tabs a.on{color:var(--cyInk);background:rgba(251,14,18,.08);border-color:var(--cy)}
 .nav svg{width:16px;height:16px;flex:none}
 .ticker{height:30px;overflow:hidden;position:relative;background:var(--panel2)}
 .ticker .track{display:flex;gap:44px;white-space:nowrap;animation:tick 70s linear infinite;position:absolute;height:30px;align-items:center;padding-left:8vw}
@@ -48,8 +48,7 @@ body{padding-bottom:76px;padding-top:64px}
 .nav .themeToggle:active{transform:scale(.92)}
 .nav .acct{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.9rem;white-space:nowrap;padding:0 0 0 26px}
 .nav .acct .who{color:var(--text)}
-.nav .acct .login,.nav .acct .out{color:var(--text);background:none;border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer;transition:border-color 160ms ease}
-.nav .acct .login:hover,.nav .acct .out:hover{border-color:var(--text)}
+.nav .acct .login,.nav .acct .out{color:var(--cyInk);background:none;border:1px solid var(--cy);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer}
 @media(max-width:860px){
 .nav{background:var(--navbgSolid)}
 .nav .navRight{padding-right:0;gap:0;flex:none;width:0;overflow:visible}

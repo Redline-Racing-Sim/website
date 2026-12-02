@@ -19,6 +19,7 @@
 .trackSvg .ribbon{fill:none;stroke:var(--line);stroke-width:16;stroke-linecap:round;stroke-linejoin:round}
 .hero .inner{flex:1.4 1 460px;position:relative;z-index:1}
 .hero h1{font-family:var(--disp);font-weight:700;text-transform:uppercase;font-size:clamp(2.4rem,6vw,5rem);line-height:.98;letter-spacing:-.01em;margin:0;text-wrap:balance}
+.hero h1 .accent{color:var(--cy)}
 .hero p.lead{font-size:clamp(1.05rem,1.3vw,1.3rem);color:var(--mute);max-width:46ch;margin:24px 0 0;font-weight:300}
 .hero .stats{display:flex;gap:44px;margin-top:52px;flex-wrap:wrap}
 .hero .stats .n{font-family:var(--mono);font-size:1.6rem;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums}
@@ -43,7 +44,7 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
   <div class="heroWrap">
   <div class="hero">
     <div class="inner">
-      <h1>Wir fahren<br>im Rundlauf.</h1>
+      <h1>Wir fahren<br>im <span class="accent">Rundlauf.</span></h1>
       <p class="lead">Ein Team, ein Zeitplan. Vom Sprit-Fenster bis zur letzten Boxenstopp-Runde — jeder Stint ist verzeichnet, jede Übergabe nachvollziehbar.</p>
       <div class="stats">
         <div><div class="n" id="heroDur">24h</div><div class="l" id="heroTrack">Spa-Francorchamps</div></div>
