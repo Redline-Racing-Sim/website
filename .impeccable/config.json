@@ -56,6 +56,15 @@
         ],
         "createdAt": "2026-12-02T05:24:16.246Z",
         "reason": "deliberate signature element (live-timing corner ticker), kept intentionally per this session's taste-skill polish pass; not a generic slop pattern"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "login.html"
+        ],
+        "createdAt": "2026-12-12T01:11:59.140Z",
+        "reason": "opacity:0 is the anime.js entrance-animation start state (this session), JS animates it to 1 on load / sets 1 immediately if JS or reduced-motion fallback runs; logo is never actually hidden to a real user"
       }
     ]
   }
