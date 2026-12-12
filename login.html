@@ -40,8 +40,10 @@ const parts=document.querySelectorAll(".box>*");
 if(reduced||typeof anime==="undefined"){
   parts.forEach(el=>el.style.opacity=1);
 }else{
-  anime({targets:box,translateY:[40,0],scale:[.92,1],opacity:[0,1],duration:700,easing:"easeOutExpo"});
-  anime({targets:parts,opacity:[0,1],translateY:[28,0],delay:anime.stagger(140,{start:350}),duration:600,easing:"easeOutQuad"});
+  anime.timeline({easing:"easeOutExpo"})
+    .add({targets:box,translateY:[40,0],scale:[.92,1],opacity:[0,1],duration:700})
+    .add({targets:[...parts].slice(0,4),opacity:[0,1],translateY:[24,0],delay:anime.stagger(130),duration:550,easing:"easeOutQuad"},"-=420")
+    .add({targets:document.querySelector(".btn.go"),opacity:[0,1],scale:[.7,1],duration:450,easing:"spring(1,80,10,0)"},"-=200");
   const btn=document.querySelector(".btn.go");
   btn.addEventListener("mouseenter",()=>anime({targets:btn,scale:[1,1.04],duration:220,easing:"easeOutQuad"}));
   btn.addEventListener("mouseleave",()=>anime({targets:btn,scale:1,duration:220,easing:"easeOutQuad"}));
