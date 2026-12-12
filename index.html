@@ -33,7 +33,7 @@
 @media(max-width:1200px){.pitboard{grid-template-columns:1fr 1fr}}
 @media(max-width:860px){.pitboard{grid-template-columns:1fr}.hero{padding:7vh 6vw 6vh}}
 /* Liquid Glass, regular variant — same material language as the login card */
-.panel{display:block;text-decoration:none;color:inherit;padding:28px 26px;border-radius:18px;
+.panel{display:block;text-decoration:none;color:inherit;padding:20px 22px;border-radius:14px;
   background:linear-gradient(rgba(255,255,255,.07),rgba(16,16,18,.5) 60%);
   backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
   border:1px solid rgba(255,255,255,.1);
@@ -42,8 +42,8 @@
 a.panel:hover,a.panel:focus-visible{border-color:rgba(251,14,18,.4);outline:none}
 .panel.soon{opacity:.55;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .panel.soon .desc{margin:0}
-.panel h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:clamp(1.15rem,1.6vw,1.4rem);margin:0 0 10px;color:var(--text)}
-.panel .desc{color:var(--mute);font-weight:300;margin:0 0 16px;font-size:.92rem}
+.panel h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:1.05rem;margin:0 0 6px;color:var(--text)}
+.panel .desc{color:var(--mute);font-weight:300;margin:0 0 12px;font-size:.84rem;line-height:1.4}
 .panel .last{display:block;color:var(--mute);font-size:.78rem;margin:-10px 0 16px}
 .panel .go{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-size:1rem;font-weight:600;color:var(--cyInk)}
 a.panel:hover .go{color:var(--vi);text-decoration:underline}
@@ -100,18 +100,17 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
   <div class="pitboard">
     <a class="panel" href="stintplan/">
       <h2>Stintplaner</h2>
-      <p class="desc">Admin legt das Rennen an, die Stunden werden automatisch in Stints geschnitten. Solange das Fenster offen ist, trägt sich jeder Fahrer selbst ein.</p>
+      <p class="desc">Admin legt das Rennen an, Fahrer tragen sich selbst ein.</p>
       <span class="go">Zum Stintplaner →</span>
     </a>
     <a class="panel" href="sprit/">
       <h2>Sprit-Rechner</h2>
-      <p class="desc">Rundenzeit, Verbrauch, Tankgröße, Reserve — daraus ergibt sich automatisch, wie viele Boxenstopps ein Stint braucht.</p>
-      <small class="last">Läuft lokal im Browser, es wird nichts gespeichert.</small>
+      <p class="desc">Rundenzeit, Tankgröße rein — Boxenstopps automatisch raus.</p>
       <span class="go">Zum Sprit-Rechner →</span>
     </a>
     <a class="panel" href="meine-stints/">
       <h2>Meine Stints</h2>
-      <p class="desc">Eigene Stunden über alle Events hinweg, plus die Zeitleiste des gesamten Rennens — wer fährt vor und nach dir.</p>
+      <p class="desc">Eigene Stunden, plus die Zeitleiste des ganzen Rennens.</p>
       <span class="go">Zu Meine Stints →</span>
     </a>
     <div class="panel soon" id="tool4" aria-hidden="true">
