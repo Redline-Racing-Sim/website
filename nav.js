@@ -122,7 +122,7 @@
     if(!u||u.anon){
       if(!isLogin&&!isLegal){location.href=base+"login.html";return;}
       var box=document.createElement("div");box.className="acct";
-      box.innerHTML='<a class="login" href="'+base+'login.html">Mit Discord anmelden</a>';
+      box.innerHTML='<a class="login" href="'+base+'login.html">Anmelden</a>';
       navRight.appendChild(box);
       return;
     }

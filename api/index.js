@@ -1,13 +1,8 @@
 import pg from "pg";
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
 import { computeStintFuel, lapSeconds } from "./_lib/fuel.js";
 import { computeBlocks, recomputeReminders, distributeFreeStints, hasOverlap } from "./_lib/stints.js";
-
-// Feste Admin-IDs, direkt im Code statt als Env Var
-const ADMIN_DISCORD_IDS = [
-  "755740275627786270", // Benni
-  "489500699676377088", // Legends
-];
 
 const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL || process.env.POSTGRES_URL, max: 1 });
 const q = (t, p) => pool.query(t, p);
@@ -26,6 +21,8 @@ const init = () => (ready ||= q(`create table if not exists users (
   .then(() => q(`alter table users add column if not exists classes text[] not null default '{}'`))
   .then(() => q(`alter table users add column if not exists twitch_login text`))
   .then(() => q(`alter table users add column if not exists twitch_user_id text unique`))
+  .then(() => q(`alter table users add column if not exists username text unique`))
+  .then(() => q(`alter table users add column if not exists password_hash text`))
   .then(() => q(`create table if not exists stint_plans (
   id serial primary key,
   name text,
@@ -219,54 +216,48 @@ const normClasses = v => {
     throw new HttpErr(400, "classes muss ein Array aus " + CAR_CLASSES.join("/") + " sein.");
   return [...new Set(v)];
 };
+const normUsername = v => {
+  v = String(v ?? "").trim(); if (!v) return null;
+  if (!/^[a-z0-9_.]{3,20}$/i.test(v)) throw new HttpErr(400, "Benutzername: 3 bis 20 Zeichen, nur Buchstaben/Ziffern/Punkt/Unterstrich.");
+  return v.toLowerCase();
+};
+const MIN_PASSWORD_LENGTH = 8;
+async function hashPassword(pw) {
+  pw = String(pw ?? "");
+  if (pw.length < MIN_PASSWORD_LENGTH) throw new HttpErr(400, `Passwort: mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`);
+  return bcrypt.hash(pw, 10);
+}
 function clean(o) {
   const name = String(o.display_name ?? "").trim();
   if (!name || name.length > 60) throw new HttpErr(400, "Anzeigename fehlt oder ist zu lang (max. 60 Zeichen).");
   const role = o.role ?? "driver";
   if (!["admin", "driver"].includes(role)) throw new HttpErr(400, "Ungültige Rolle.");
-  return { display_name: name, discord_id: normDiscord(o.discord_id), steam_id: normSteam(o.steam_id), car_number: normNumber(o.car_number), classes: normClasses(o.classes), role, active: o.active !== false, twitch_login: normTwitch(o.twitch_login) };
+  return { display_name: name, username: normUsername(o.username), discord_id: normDiscord(o.discord_id), steam_id: normSteam(o.steam_id), car_number: normNumber(o.car_number), classes: normClasses(o.classes), role, active: o.active !== false, twitch_login: normTwitch(o.twitch_login) };
 }
 async function ensureFree(field, val, exceptId) {
   if (!val) return;
   const r = await q(`select display_name from users where ${field}=$1 and ($2::int is null or id<>$2) limit 1`, [val, exceptId ?? null]);
-  if (r.rows[0]) throw new HttpErr(409, `${field === "discord_id" ? "Diese Discord-ID" : field === "steam_id" ? "Diese Steam-ID" : field === "twitch_login" ? "Dieser Twitch-Nutzername" : "Diese Startnummer"} ist schon mit „${r.rows[0].display_name}“ vergeben.`);
+  if (r.rows[0]) throw new HttpErr(409, `${field === "discord_id" ? "Diese Discord-ID" : field === "steam_id" ? "Diese Steam-ID" : field === "twitch_login" ? "Dieser Twitch-Nutzername" : field === "username" ? "Dieser Benutzername" : "Diese Startnummer"} ist schon mit „${r.rows[0].display_name}“ vergeben.`);
 }
 
-// Discord-Login (OAuth2): jedes Mitglied des Discord-Servers DISCORD_GUILD_ID darf sich anmelden,
-// Admin-Rechte gibt es nur für die festen IDs in ADMIN_DISCORD_IDS.
 const baseUrl = req => (process.env.BASE_URL || "https://" + req.headers.host).replace(/\/$/, "");
-const redirectUri = req => baseUrl(req) + "/api/auth/callback";
-function login(req, res) {
-  const state = crypto.randomBytes(16).toString("hex");
-  setCookie(res, "crtg_state", state, 600);
-  const p = new URLSearchParams({ client_id: process.env.DISCORD_CLIENT_ID, response_type: "code", redirect_uri: redirectUri(req), scope: "identify guilds", state });
-  redirect(res, "https://discord.com/oauth2/authorize?" + p);
-}
-async function callback(req, res, url) {
-  const st = cookies(req).crtg_state, code = url.searchParams.get("code");
-  setCookie(res, "crtg_state", "", 0);
-  if (!code || !st || st !== url.searchParams.get("state")) return redirect(res, "/login.html?error=state");
-  const tr = await fetch("https://discord.com/api/oauth2/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ client_id: process.env.DISCORD_CLIENT_ID, client_secret: process.env.DISCORD_CLIENT_SECRET, grant_type: "authorization_code", code, redirect_uri: redirectUri(req) }),
-  });
-  if (!tr.ok) return redirect(res, "/login.html?error=discord");
-  const { access_token } = await tr.json();
-  const auth = { headers: { Authorization: "Bearer " + access_token } };
-  const ur = await fetch("https://discord.com/api/users/@me", auth);
-  if (!ur.ok) return redirect(res, "/login.html?error=discord");
-  const d = await ur.json();           // Die Discord-ID kommt nur von Discord, nie aus einem Formular
-  const gr = await fetch("https://discord.com/api/users/@me/guilds", auth);
-  if (!gr.ok) return redirect(res, "/login.html?error=discord");
-  const guilds = await gr.json();
-  if (!guilds.some(g => g.id === process.env.DISCORD_GUILD_ID)) return redirect(res, "/login.html?error=guild");
-  const role = ADMIN_DISCORD_IDS.includes(d.id) ? "admin" : "driver";
-  let u = (await q("select * from users where discord_id=$1", [d.id])).rows[0];
-  if (!u) u = (await q("insert into users(display_name,discord_id,role) values($1,$2,$3) returning *", [d.global_name || d.username, d.id, role])).rows[0];
-  else if (u.role !== role) u = (await q("update users set role=$1 where id=$2 returning *", [role, u.id])).rows[0];
-  if (!u.active) return redirect(res, "/login.html?error=inactive");
+
+// Login per Benutzername/Passwort. Gleiche Fehlermeldung bei unbekanntem Benutzernamen und
+// falschem Passwort (kein Enumerieren gültiger Benutzernamen); ein bcrypt.compare gegen einen
+// Dummy-Hash läuft auch bei unbekanntem Benutzernamen, damit die Antwortzeit nicht verrät,
+// ob der Name existiert.
+const DUMMY_PASSWORD_HASH = "$2a$10$Xpd0Bdo/9M0UKJlUMcpzauybsOKBO5wrbq2z0M3akVQTnTrSnY4mi";
+async function passwordLogin(req, res) {
+  const b = req.body || {};
+  const username = String(b.username ?? "").trim().toLowerCase();
+  const password = String(b.password ?? "");
+  if (!username || !password) return json(res, 400, { error: "Benutzername und Passwort erforderlich." });
+  const u = (await q("select * from users where username=$1", [username])).rows[0];
+  const ok = await bcrypt.compare(password, u?.password_hash || DUMMY_PASSWORD_HASH);
+  if (!u || !u.password_hash || !ok) return json(res, 401, { error: "Benutzername oder Passwort falsch." });
+  if (!u.active) return json(res, 403, { error: "Konto ist deaktiviert." });
   setCookie(res, "crtg_session", makeSession(u.id), 7 * 86400);
-  redirect(res, "/");
+  return json(res, 200, { ok: true });
 }
 
 // Steam-Verknüpfung (OpenID 2.0, kein API-Key nötig): hängt die SteamID64 an den eingeloggten Nutzer
@@ -369,21 +360,25 @@ async function twitchStatus(res) {
 }
 
 // Admin: Fahrer verwalten
+const omitHash = u => { const { password_hash, ...rest } = u; return rest; };
 async function adminUsers(req, res, url, id) {
   const m = req.method, b = req.body || {};
   if (m === "GET" && id === undefined) {
     const s = (url.searchParams.get("q") || "").trim();
-    const users = (await q(`select id,display_name,discord_id,steam_id,car_number,classes,role,active,created_at,twitch_login from users
-      where $1='' or display_name ilike '%'||$1||'%' or discord_id like '%'||$1||'%' or steam_id ilike '%'||$1||'%'
+    const users = (await q(`select id,display_name,username,discord_id,steam_id,car_number,classes,role,active,created_at,twitch_login from users
+      where $1='' or display_name ilike '%'||$1||'%' or username ilike '%'||$1||'%' or discord_id like '%'||$1||'%' or steam_id ilike '%'||$1||'%'
       order by active desc, lower(display_name)`, [s])).rows;
     const w = (await q("select count(*) filter (where discord_id is null) nd, count(*) filter (where steam_id is null) ns from users where active")).rows[0];
     return json(res, 200, { users, warnings: { noDiscord: +w.nd, noSteam: +w.ns } });
   }
   if (m === "POST" && id === undefined) {
     const v = clean(b);
-    await ensureFree("discord_id", v.discord_id); await ensureFree("steam_id", v.steam_id); await ensureFree("car_number", v.car_number); await ensureFree("twitch_login", v.twitch_login);
-    const r = await q("insert into users(display_name,discord_id,steam_id,car_number,classes,role,active,twitch_login) values($1,$2,$3,$4,$5,$6,$7,$8) returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, v.twitch_login]);
-    return json(res, 201, r.rows[0]);
+    if (!v.username) throw new HttpErr(400, "Benutzername fehlt.");
+    if (!b.password) throw new HttpErr(400, "Passwort fehlt.");
+    await ensureFree("discord_id", v.discord_id); await ensureFree("steam_id", v.steam_id); await ensureFree("car_number", v.car_number); await ensureFree("twitch_login", v.twitch_login); await ensureFree("username", v.username);
+    const password_hash = await hashPassword(b.password);
+    const r = await q("insert into users(display_name,username,password_hash,discord_id,steam_id,car_number,classes,role,active,twitch_login) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *", [v.display_name, v.username, password_hash, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, v.twitch_login]);
+    return json(res, 201, omitHash(r.rows[0]));
   }
   if (m === "PATCH" && id !== undefined) {
     const cur = (await q("select * from users where id=$1", [id])).rows[0];
@@ -393,12 +388,13 @@ async function adminUsers(req, res, url, id) {
       const n = (await q("select count(*) from users where role='admin' and active and id<>$1", [id])).rows[0].count;
       if (+n === 0) throw new HttpErr(409, "Es muss mindestens ein aktiver Admin bleiben.");
     }
-    await ensureFree("discord_id", v.discord_id, id); await ensureFree("steam_id", v.steam_id, id); await ensureFree("car_number", v.car_number, id); await ensureFree("twitch_login", v.twitch_login, id);
+    await ensureFree("discord_id", v.discord_id, id); await ensureFree("steam_id", v.steam_id, id); await ensureFree("car_number", v.car_number, id); await ensureFree("twitch_login", v.twitch_login, id); await ensureFree("username", v.username, id);
     // Admin ändert twitch_login manuell -> alte twitch_user_id aus einer früheren eigenen
     // OAuth-Verknüpfung verwerfen, sonst zeigen login und user_id auf verschiedene Accounts.
     const twitch_user_id = v.twitch_login === cur.twitch_login ? cur.twitch_user_id : null;
-    const r = await q("update users set display_name=$1,discord_id=$2,steam_id=$3,car_number=$4,classes=$5,role=$6,active=$7,twitch_login=$9,twitch_user_id=$10 where id=$8 returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, id, v.twitch_login, twitch_user_id]);
-    return json(res, 200, r.rows[0]);
+    const password_hash = b.password ? await hashPassword(b.password) : cur.password_hash;
+    const r = await q("update users set display_name=$1,discord_id=$2,steam_id=$3,car_number=$4,classes=$5,role=$6,active=$7,twitch_login=$9,twitch_user_id=$10,username=$11,password_hash=$12 where id=$8 returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, id, v.twitch_login, twitch_user_id, v.username, password_hash]);
+    return json(res, 200, omitHash(r.rows[0]));
   }
   throw new HttpErr(404, "Nicht gefunden.");
 }
@@ -954,8 +950,7 @@ export default async function handler(req, res) {
     }
     if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) throw new HttpErr(500, "SESSION_SECRET fehlt oder ist kürzer als 32 Zeichen.");
     await init();
-    if (path === "/api/auth/login") return login(req, res);
-    if (path === "/api/auth/callback") return await callback(req, res, url);
+    if (path === "/api/auth/login" && req.method === "POST") return await passwordLogin(req, res);
     const mutating = req.method !== "GET";
     if (mutating && !/application\/json/.test(req.headers["content-type"] || "")) throw new HttpErr(415, "JSON erwartet.");
     if (path === "/api/auth/logout" && req.method === "POST") { setCookie(res, "crtg_session", "", 0); return json(res, 200, { ok: true }); }
