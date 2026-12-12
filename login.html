@@ -134,11 +134,17 @@ if(reduced){
   if(matchMedia("(hover: hover) and (pointer: fine)").matches){
     const bgPhoto=document.querySelector(".bgPhoto");
     const tilt=(targetX,targetY)=>{
-      animate(box,{rotateX:-targetY*14,rotateY:targetX*16},{type:"spring",stiffness:120,damping:16,mass:.5});
-      animate(bgPhoto,{x:-targetX*24,y:-targetY*18},{type:"spring",stiffness:60,damping:18});
+      animate(box,{rotateX:-targetY*8,rotateY:targetX*9},{type:"spring",stiffness:120,damping:18,mass:.5});
+      animate(bgPhoto,{x:-targetX*14,y:-targetY*10},{type:"spring",stiffness:60,damping:20});
     };
+    let pending=null;
     window.addEventListener("mousemove",e=>{
-      tilt((e.clientX/window.innerWidth-.5)*2,(e.clientY/window.innerHeight-.5)*2);
+      pending=e;
+      requestAnimationFrame(()=>{
+        if(!pending)return;
+        const ev=pending;pending=null;
+        tilt((ev.clientX/window.innerWidth-.5)*2,(ev.clientY/window.innerHeight-.5)*2);
+      });
     });
     window.addEventListener("mouseleave",()=>tilt(0,0));
   }
