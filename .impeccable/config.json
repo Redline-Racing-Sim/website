@@ -65,6 +65,15 @@
         ],
         "createdAt": "2026-12-12T01:11:59.140Z",
         "reason": "opacity:0 is the anime.js entrance-animation start state (this session), JS animates it to 1 on load / sets 1 immediately if JS or reduced-motion fallback runs; logo is never actually hidden to a real user"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "login.html"
+        ],
+        "createdAt": "2026-12-12T02:36:23.593Z",
+        "reason": "user confirmed: explicitly asked for a more dramatic/'wow' login redesign with a glowing brand-red accent on the glass card and button over the photo backdrop, approved after seeing the result this session"
       }
     ]
   }
