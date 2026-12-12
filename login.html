@@ -7,10 +7,17 @@
 <title>Anmelden – Redline Racing Sim</title>
 <style>
 .bgPhoto{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#000}
-.bgPhoto img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:brightness(.4) saturate(1.05) grayscale(.25);transform:scale(1.1);animation:kenburns 26s ease-in-out infinite alternate}
-.bgPhoto::before{content:"";position:absolute;inset:0;z-index:1;opacity:.5;
-  background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 5px)}
-.bgPhoto::after{content:"";position:absolute;inset:0;z-index:2;background:radial-gradient(ellipse 60% 55% at 50% 32%,rgba(0,0,0,.25),rgba(0,0,0,.96) 78%)}
+.bgPhoto img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:brightness(.35) saturate(1.05) grayscale(.3);transform:scale(1.1);animation:kenburns 26s ease-in-out infinite alternate}
+.bgPhoto::before{content:"";position:absolute;inset:0;z-index:2;opacity:.22;
+  background:
+    linear-gradient(27deg,rgba(255,255,255,.14) 5px,transparent 5px) 0 5px,
+    linear-gradient(207deg,rgba(255,255,255,.14) 5px,transparent 5px) 11px 0,
+    linear-gradient(27deg,rgba(255,255,255,.22) 5px,transparent 5px) 0 11px,
+    linear-gradient(207deg,rgba(255,255,255,.22) 5px,transparent 5px) 11px 5px,
+    linear-gradient(90deg,rgba(255,255,255,.1) 10px,transparent 10px),
+    linear-gradient(rgba(255,255,255,.1) 25%,transparent 25%,transparent 50%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.1) 75%,transparent 75%,transparent);
+  background-size:30px 30px}
+.bgPhoto::after{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 60% 55% at 50% 32%,rgba(0,0,0,.2),rgba(0,0,0,.9) 78%)}
 @keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.18) translate(-1.5%,-1%)}}
 @media(prefers-reduced-motion:reduce){.bgPhoto img{animation:none}}
 main{max-width:420px;margin:10vh auto 0;padding:0 20px;position:relative;z-index:1}
