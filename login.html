@@ -44,7 +44,9 @@ p.sub{color:#fff;margin:0 0 26px;font-size:.95rem;line-height:1.5}
 .nav .themeToggle{display:none}
 /* var(--mute) is a blue-grey tone — read it as white on this page's nav/footer */
 .nav .tabs a{color:#fff}
-footer,.footerCredit,.footerSocial a,.footerLinks a{color:#fff}
+/* the card already has its own Impressum/Datenschutz/Nutzungsbedingungen footer, and the
+   WhatsApp/TikTok row makes no sense on an auth screen — drop the page-bottom footer here */
+footer{display:none}
 /* Liquid Glass, clear variant: a floating pill, not a flush bar — this is what reads as the
    material at a glance (iOS 26 tab bars/Safari), not just a translucent strip. */
 @media(min-width:861px){
