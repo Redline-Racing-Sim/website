@@ -14,6 +14,7 @@ p{color:var(--mute);margin:0 0 22px}
 .btn.go{padding:12px 22px;font-size:1.1rem}
 #msg{color:#ff8a8a;margin:0 0 18px}
 #msg:empty{display:none}
+.box>*{opacity:0}
 </style>
 <link rel="stylesheet" href="shared.css">
 </head>
@@ -28,9 +29,21 @@ p{color:var(--mute);margin:0 0 22px}
   </div>
 </main>
 <script src="nav.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/animejs@3.2.2/lib/anime.min.js"></script>
 <script>
 const E={guild:"Du bist nicht Mitglied auf unserem Discord-Server.",inactive:"Dein Konto ist deaktiviert. Melde dich bei einem Admin.",state:"Die Anmeldung ist abgelaufen. Bitte versuche es noch einmal.",discord:"Discord hat die Anmeldung abgelehnt oder ist gerade nicht erreichbar."};
 document.getElementById("msg").textContent=E[new URLSearchParams(location.search).get("error")]||"";
+
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const parts=document.querySelectorAll(".box>*");
+if(reduced||typeof anime==="undefined"){
+  parts.forEach(el=>el.style.opacity=1);
+}else{
+  anime({targets:parts,opacity:[0,1],translateY:[16,0],delay:anime.stagger(90),duration:520,easing:"easeOutQuad"});
+  const btn=document.querySelector(".btn.go");
+  btn.addEventListener("mouseenter",()=>anime({targets:btn,scale:[1,1.04],duration:220,easing:"easeOutQuad"}));
+  btn.addEventListener("mouseleave",()=>anime({targets:btn,scale:1,duration:220,easing:"easeOutQuad"}));
+}
 </script>
 </body>
 </html>
