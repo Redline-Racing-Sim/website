@@ -134,8 +134,8 @@ if(reduced){
   if(matchMedia("(hover: hover) and (pointer: fine)").matches){
     const bgPhoto=document.querySelector(".bgPhoto");
     const tilt=(targetX,targetY)=>{
-      animate(box,{rotateX:-targetY*8,rotateY:targetX*9},{type:"spring",stiffness:120,damping:18,mass:.5});
-      animate(bgPhoto,{x:-targetX*14,y:-targetY*10},{type:"spring",stiffness:60,damping:20});
+      animate(box,{rotateX:-targetY*4,rotateY:targetX*4.5},{type:"spring",stiffness:120,damping:18,mass:.5});
+      animate(bgPhoto,{x:-targetX*8,y:-targetY*6},{type:"spring",stiffness:60,damping:20});
     };
     let pending=null;
     window.addEventListener("mousemove",e=>{
