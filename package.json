@@ -1,5 +1,5 @@
 {
-  "name": "crtg-plattform",
+  "name": "redline-racing-sim",
   "private": true,
   "type": "module",
   "dependencies": { "pg": "^8.11.0", "bcryptjs": "^2.4.3" }
