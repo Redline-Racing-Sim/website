@@ -96,7 +96,7 @@
   if(!cookieAck){
     var cookieBar=document.createElement("div");
     cookieBar.className="cookieBar";
-    cookieBar.innerHTML='<p>Diese Website verwendet nur ein technisch notwendiges Cookie für die Anmeldung (Session) — kein Tracking, keine Werbung.</p>'
+    cookieBar.innerHTML='<p>Diese Website nutzt nur ein technisch notwendiges Cookie für die Anmeldung (Session). Kein Tracking, keine Werbung.</p>'
       +'<button type="button" class="btn go">Verstanden</button>';
     cookieBar.querySelector("button").onclick=function(){
       try{localStorage.setItem("crtg-cookie-ack","1")}catch(e){}
