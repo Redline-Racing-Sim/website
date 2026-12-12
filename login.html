@@ -20,7 +20,10 @@ main{max-width:420px;margin:10vh auto 0;padding:0 20px;position:relative;z-index
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 60px -16px rgba(0,0,0,.6)}
 .pulse{display:block;width:100%;max-width:200px;height:30px;margin:0 auto 2px;overflow:visible}
 .pulse path{fill:none;stroke:var(--cy);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.box img{width:100%;max-width:148px;height:auto;margin:2px auto 20px}
+.box img{width:100%;max-width:148px;height:auto;margin:2px auto 14px}
+.badge{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:999px;
+  background:rgba(251,14,18,.14);border:1px solid rgba(251,14,18,.4);color:var(--cyInk);
+  font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
 h1{margin:0 0 8px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.01em;font-size:1.6rem}
 p.sub{color:#fff;margin:0 0 26px;font-size:.95rem;line-height:1.5}
 .alert{display:none;align-items:flex-start;gap:9px;text-align:left;background:rgba(255,90,94,.1);border:1px solid rgba(255,90,94,.35);color:var(--cyInk);border-radius:10px;padding:11px 14px;margin:0 0 20px;font-size:.85rem;line-height:1.4}
@@ -81,6 +84,7 @@ footer{display:none}
       <path pathLength="1" d="M0 30 H85 L105 8 L128 44 L148 18 L162 30 H300"/>
     </svg>
     <img src="img/logo-wordmark.png" alt="Redline Racing Sim">
+    <span class="badge">Team-Zugang</span>
     <h1>Anmelden</h1>
     <p class="sub">Melde dich mit deinem Discord-Konto an. Du brauchst vorher die Freischaltung durch einen Admin.</p>
     <div id="msg" class="alert" role="alert">
@@ -108,7 +112,7 @@ if(errMsg){document.getElementById("msgText").textContent=errMsg;document.getEle
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const box=document.querySelector(".box");
 const pulse=document.querySelector(".pulse path");
-const fadeParts=document.querySelectorAll(".box img, .box h1, .box p.sub, .box .alert");
+const fadeParts=document.querySelectorAll(".box img, .box .badge, .box h1, .box p.sub, .box .alert");
 const btn=document.querySelector(".btn.go");
 const foot=document.querySelector(".foot");
 const easeOut=[0.22,1,0.36,1];
@@ -147,6 +151,10 @@ if(reduced){
       });
     });
     window.addEventListener("mouseleave",()=>tilt(0,0));
+
+    // hover-lift on the card itself, independent of the tilt's rotateX/rotateY
+    box.addEventListener("mouseenter",()=>animate(box,{y:-6},{type:"spring",stiffness:200,damping:20}));
+    box.addEventListener("mouseleave",()=>animate(box,{y:0},{type:"spring",stiffness:200,damping:20}));
   }
 }
 </script>
