@@ -45,7 +45,10 @@ a.panel:hover,a.panel:focus-visible{border-color:rgba(251,14,18,.4);outline:none
 .panel .desc{color:var(--mute);font-weight:300;margin:0 0 24px;font-size:1.1rem;line-height:1.5}
 .panel .last{display:block;color:var(--mute);font-size:.78rem;margin:-10px 0 16px}
 .panel .go{display:inline-flex;align-items:center;gap:8px;font-family:var(--body);font-size:1rem;font-weight:600;color:var(--cyInk)}
+.panel .go .arrow{display:inline-block;transition:transform 160ms ease}
 a.panel:hover .go{color:var(--vi);text-decoration:underline}
+@media(hover:hover) and (pointer:fine){a.panel:hover .go .arrow{transform:translateX(4px)}}
+.tireBand,footer{opacity:0}
 .hero .inner>*,.panel{opacity:0}
 </style>
 <link rel="stylesheet" href="shared.css">
@@ -100,17 +103,17 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
     <a class="panel" href="stintplan/">
       <h2>Stintplaner</h2>
       <p class="desc">Admin legt das Rennen an, Fahrer tragen sich selbst ein.</p>
-      <span class="go">Zum Stintplaner →</span>
+      <span class="go">Zum Stintplaner <span class="arrow">→</span></span>
     </a>
     <a class="panel" href="sprit/">
       <h2>Sprit-Rechner</h2>
       <p class="desc">Rundenzeit, Tankgröße rein — Boxenstopps automatisch raus.</p>
-      <span class="go">Zum Sprit-Rechner →</span>
+      <span class="go">Zum Sprit-Rechner <span class="arrow">→</span></span>
     </a>
     <a class="panel" href="meine-stints/">
       <h2>Meine Stints</h2>
       <p class="desc">Eigene Stunden, plus die Zeitleiste des ganzen Rennens.</p>
-      <span class="go">Zu Meine Stints →</span>
+      <span class="go">Zu Meine Stints <span class="arrow">→</span></span>
     </a>
     <div class="panel soon" id="tool4" aria-hidden="true">
       <h2>Weiteres Tool</h2>
@@ -122,18 +125,25 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
 <script src="tracks-data.js"></script>
 <script src="nav.js"></script>
 <script type="module">
-import { animate, stagger } from "https://esm.sh/motion@11";
+import { animate, stagger, inView } from "https://esm.sh/motion@11";
 const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const easeOut=[0.22,1,0.36,1];
 
+// Counts a hero stat up to its real value once the data arrives, instead of just swapping the text
+function countTo(el,n,format){
+  format=format||(v=>String(v));
+  if(reduced){el.textContent=format(n);return;}
+  animate(0,n,{duration:.8,easing:easeOut,onUpdate:v=>{el.textContent=format(Math.round(v*10)/10);},onComplete:()=>{el.textContent=format(n);}});
+}
+
 fetch("api/drivers",{credentials:"same-origin"}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(drivers=>{
   const n=(drivers||[]).filter(d=>d.classes&&d.classes.length).length;
-  document.getElementById("heroDrivers").textContent=String(n).padStart(2,"0");
+  countTo(document.getElementById("heroDrivers"),n,v=>String(v).padStart(2,"0"));
 });
 fetch("api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null).then(u=>{
   if(!u||u.role!=="admin")return;
   const t=document.getElementById("tool4");
-  t.outerHTML='<a class="panel" href="admin/"><h2>Admin</h2><p class="desc">Kader, Fahrernummern, Discord-Verknüpfung — und der Hebel, der ein Rennen von Entwurf zu festgeschrieben bringt.</p><span class="go">Zum Admin-Panel →</span></a>';
+  t.outerHTML='<a class="panel" href="admin/"><h2>Admin</h2><p class="desc">Kader, Fahrernummern, Discord-Verknüpfung — und der Hebel, der ein Rennen von Entwurf zu festgeschrieben bringt.</p><span class="go">Zum Admin-Panel <span class="arrow">→</span></span></a>';
   // the entrance animation already ran on the old #tool4 placeholder before this swap,
   // so the fresh node still sits at the CSS opacity:0 default — reveal it here instead
   document.querySelector('.pitboard a[href="admin/"]').style.opacity=1;
@@ -174,20 +184,28 @@ fetch("api/events",{credentials:"same-origin"}).then(r=>r.ok?r.json():[]).catch(
   const t=trackFor(ev.track);
   if(!t)return;
   setHeroTrack(t);
-  document.getElementById("heroDur").textContent=(ev.duration_minutes/60)+"h";
+  countTo(document.getElementById("heroDur"),ev.duration_minutes/60,v=>v+"h");
   if(ev.car_class)document.getElementById("heroClass").textContent=ev.car_class;
 });
 
 const heroParts=document.querySelectorAll(".hero .inner>*");
 const panels=document.querySelectorAll(".panel");
+const tireBand=document.querySelector(".tireBand");
+const footerEl=document.querySelector("footer");
 if(reduced){
   heroParts.forEach(el=>el.style.opacity=1);
   panels.forEach(el=>el.style.opacity=1);
   document.querySelectorAll("#heroTrackSvg .ribbon").forEach(p=>p.style.opacity=1);
+  if(tireBand)tireBand.style.opacity=1;
+  if(footerEl)footerEl.style.opacity=1;
 }else{
   animate(heroParts,{opacity:[0,1],y:[20,0]},{delay:stagger(.1),duration:.6,easing:easeOut});
   animate(panels,{opacity:[0,1],y:[24,0]},{delay:stagger(.08,{start:.25}),duration:.55,easing:easeOut});
   drawTrack();
+  // Reveal further-down sections as they scroll into view, instead of everything being
+  // already visible (and already faded in) before the visitor ever scrolls that far
+  if(tireBand)inView(tireBand,()=>{animate(tireBand,{opacity:[0,1],y:[24,0]},{duration:.6,easing:easeOut});});
+  if(footerEl)inView(footerEl,()=>{animate(footerEl,{opacity:[0,1],y:[16,0]},{duration:.5,easing:easeOut});});
   let hovered=null;
   const pitboard=document.querySelector(".pitboard");
   pitboard.addEventListener("mouseover",e=>{
