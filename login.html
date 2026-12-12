@@ -168,6 +168,16 @@ if(reduced){
   btn.addEventListener("mousedown",()=>animate(btn,{scale:.97},{duration:.12,easing:easeOut}));
   btn.addEventListener("mouseup",()=>animate(btn,{scale:1.03},{type:"spring",stiffness:400,damping:20}));
 
+  const hint=document.querySelector(".hint"), hintIcon=document.querySelector(".hint svg");
+  hint.addEventListener("mouseenter",()=>{
+    animate(hint,{color:"#fff"},{duration:.2,easing:easeOut});
+    animate(hintIcon,{scale:1.2,rotate:10},{type:"spring",stiffness:300,damping:12});
+  });
+  hint.addEventListener("mouseleave",()=>{
+    animate(hint,{color:"rgba(255,255,255,.75)"},{duration:.2,easing:easeOut});
+    animate(hintIcon,{scale:1,rotate:0},{type:"spring",stiffness:300,damping:14});
+  });
+
   // subtle mouse-parallax: card tilts, photo drifts opposite — desktop pointer only
   if(matchMedia("(hover: hover) and (pointer: fine)").matches){
     const bgPhoto=document.querySelector(".bgPhoto");
