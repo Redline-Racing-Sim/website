@@ -11,7 +11,7 @@
 .bgPhoto::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(9,9,10,.1),rgba(9,9,10,.82) 85%)}
 @keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.18) translate(-1.5%,-1%)}}
 @media(prefers-reduced-motion:reduce){.bgPhoto img{animation:none}}
-main{max-width:420px;margin:10vh auto 0;padding:0 20px;position:relative;z-index:1;perspective:1200px}
+main{max-width:420px;margin:10vh auto 0;padding:0 20px;position:relative;z-index:1;perspective:600px}
 /* Liquid Glass, regular variant: text-heavy surface, so more opaque than the nav's clear
    glass (liquid-glass.md "Which variant" — Regular for anything with a lot of text) */
 .box{background:linear-gradient(rgba(255,255,255,.12),rgba(16,16,18,.78) 55%);
@@ -134,8 +134,8 @@ if(reduced){
   if(matchMedia("(hover: hover) and (pointer: fine)").matches){
     const bgPhoto=document.querySelector(".bgPhoto");
     const tilt=(targetX,targetY)=>{
-      animate(box,{rotateX:-targetY*5,rotateY:targetX*6},{type:"spring",stiffness:120,damping:16,mass:.5});
-      animate(bgPhoto,{x:-targetX*10,y:-targetY*8},{type:"spring",stiffness:60,damping:18});
+      animate(box,{rotateX:-targetY*14,rotateY:targetX*16},{type:"spring",stiffness:120,damping:16,mass:.5});
+      animate(bgPhoto,{x:-targetX*24,y:-targetY*18},{type:"spring",stiffness:60,damping:18});
     };
     window.addEventListener("mousemove",e=>{
       tilt((e.clientX/window.innerWidth-.5)*2,(e.clientY/window.innerHeight-.5)*2);
