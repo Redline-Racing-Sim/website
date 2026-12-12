@@ -38,6 +38,10 @@ p.sub{color:var(--mute);margin:0 0 26px;font-size:.95rem;line-height:1.5}
 </style>
 <link rel="stylesheet" href="shared.css">
 <style>
+/* This page is a fixed dark cinematic design with no light variant — var(--text)/--mute flip
+   to dark-on-dark against the hardcoded dark photo/glass and become unreadable, so the
+   light/dark toggle doesn't belong here. Must come after shared.css to win the cascade. */
+.nav .themeToggle{display:none}
 /* Liquid Glass, clear variant: a floating pill, not a flush bar — this is what reads as the
    material at a glance (iOS 26 tab bars/Safari), not just a translucent strip. */
 @media(min-width:861px){
@@ -58,10 +62,9 @@ p.sub{color:var(--mute);margin:0 0 26px;font-size:.95rem;line-height:1.5}
   .nav .tabs a.on{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
     backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
-  .nav .themeToggle,.nav .acct .login,.nav .acct .out{background:rgba(255,255,255,.1);
+  .nav .acct .login,.nav .acct .out{background:rgba(255,255,255,.1);
     border-color:rgba(255,255,255,.25);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
-  .nav .themeToggle:hover{border-color:rgba(255,255,255,.5)}
 }
 </style>
 </head>
