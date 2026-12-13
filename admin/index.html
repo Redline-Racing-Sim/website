@@ -72,6 +72,13 @@ dialog label{display:block;color:var(--mute);font-size:.85rem;margin:12px 0 4px}
 dialog .hint{color:var(--mute);font-size:.8rem;margin-top:4px}
 dialog .err{color:#ff8a8a;min-height:1.4em;margin:12px 0 0}
 dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
+.avatarRow{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.avPreview{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;background:var(--panel2);border:1px solid rgba(255,255,255,.14)}
+.avPlaceholder{display:flex;align-items:center;justify-content:center;color:var(--mute);font-family:var(--mono);font-size:.7rem}
+.tempPw{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:.9rem;color:var(--text)}
+.tempPw code{font-family:var(--mono);font-size:1.05rem;font-weight:600;color:#3ddc97;user-select:all}
+.avatarCell img{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid rgba(255,255,255,.14)}
+.avatarCell .avPlaceholder{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-size:.62rem;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="../shared.css">
 <style>
@@ -93,7 +100,7 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
     <p class="sub">Konten, Discord-IDs und Steam-IDs des Teams</p>
     <div class="warn" id="warn" role="status"></div>
     <div class="adminBar"><input class="searchInput" id="q" type="search" placeholder="Suchen (Name, Discord-ID, Steam-ID)" aria-label="Suchen"><button class="go addBtn" id="new" type="button">Fahrer anlegen</button></div>
-    <div class="twWrap"><div class="tw"><table class="table"><thead><tr><th>Name</th><th>Fahrernummer</th><th>Discord-ID</th><th>Steam-ID</th><th>Rolle</th><th>Klassen</th><th>Twitch</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" hidden>Keine Fahrer gefunden.</div></div>
+    <div class="twWrap"><div class="tw"><table class="table"><thead><tr><th></th><th>Name</th><th>Fahrernummer</th><th>Discord-ID</th><th>Steam-ID</th><th>Rolle</th><th>Klassen</th><th>Twitch</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table></div><div id="empty" hidden>Keine Fahrer gefunden.</div></div>
     </div>
   </div>
 </main>
@@ -101,7 +108,18 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
 <dialog id="dlg">
   <form id="f">
     <h2 id="ttl" style="margin:0">Fahrer</h2>
+    <div class="avatarRow">
+      <img id="avPreview" class="avPreview" alt="" hidden>
+      <div class="avPreview avPlaceholder" id="avPlaceholder"></div>
+      <div>
+        <label for="favatar" class="rowBtn" style="display:inline-block;cursor:pointer">Profilbild wählen</label>
+        <input type="file" id="favatar" accept="image/png,image/jpeg,image/webp,image/gif" style="position:absolute;width:1px;height:1px;opacity:0">
+        <div class="hint" style="margin-top:6px">PNG/JPEG/WebP/GIF, max. 2,5 MB.</div>
+      </div>
+    </div>
     <label for="fn">Anzeigename</label><input id="fn" required maxlength="60">
+    <label for="fu">Benutzername</label><input id="fu" placeholder="leer lassen → automatisch" autocomplete="off">
+    <div class="hint" id="fuHint">Leer lassen, um ihn aus dem Anzeigenamen zu erzeugen.</div>
     <label for="fnr">Fahrernummer</label><input id="fnr" inputmode="numeric" placeholder="z. B. 12">
     <label for="fd">Discord-ID</label><input id="fd" inputmode="numeric" placeholder="17 bis 19 Ziffern">
     <label for="fs">Steam-ID (SteamID64)</label><input id="fs" placeholder="76561198000000000">
@@ -110,8 +128,10 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
     <div class="hint">Nur der Nutzername, kein Link nötig. Manuelle Verknüpfung — ersetzt die eigene Twitch-Anmeldung des Fahrers, falls vorhanden. Ein leeres Feld löst die Verknüpfung.</div>
     <label for="fr">Rolle</label><select id="fr"><option value="driver">Fahrer</option><option value="admin">Admin</option></select>
     <label class="row" id="far"><input type="checkbox" id="fa" style="width:auto"> Konto aktiv</label>
+    <div class="row" id="resetRow" hidden><button type="button" class="rowBtn" id="resetPw">Passwort zurücksetzen</button></div>
+    <div class="tempPw" id="tempPw" hidden></div>
     <div class="err" id="err" role="alert"></div>
-    <div class="row" style="justify-content:flex-end"><button type="button" class="rowBtn" id="cancel">Abbrechen</button><button class="go addBtn">Speichern</button></div>
+    <div class="row" style="justify-content:flex-end"><button type="button" class="rowBtn" id="cancel">Schließen</button><button class="go addBtn" id="save">Speichern</button></div>
   </form>
 </dialog>
 <script src="../nav.js"></script>
@@ -136,6 +156,9 @@ async function load(){
     const tb=$("rows");tb.innerHTML="";
     list.forEach(u=>{
       const tr=document.createElement("tr");if(!u.active)tr.className="off";
+      const avTd=cell(tr,"","avatarCell");
+      if(u.avatar_url){const img=document.createElement("img");img.src=u.avatar_url;img.alt="";avTd.appendChild(img);}
+      else{const ph=document.createElement("span");ph.className="avPlaceholder";ph.textContent=(u.display_name||"?").slice(0,1).toUpperCase();avTd.appendChild(ph);}
       cell(tr,u.display_name);
       cell(tr,u.car_number!=null?"#"+u.car_number:"–","mono");
       cell(tr,u.discord_id||"fehlt",u.discord_id?"mono":"miss");
@@ -166,12 +189,43 @@ async function load(){
     if(e.status===401){const a=document.createElement("a");a.href="/login.html";a.className="go addBtn";a.textContent="Zur Anmeldung";$("gate").appendChild(a)}
   }
 }
+let avatarFile=null,avatarDataUrl=null;
+function setAvPreview(url,name){
+  if(url){$("avPreview").src=url;$("avPreview").hidden=false;$("avPlaceholder").hidden=true}
+  else{$("avPreview").hidden=true;$("avPlaceholder").hidden=false;$("avPlaceholder").textContent=(name||"?").slice(0,1).toUpperCase()}
+}
 function openEdit(u){
-  editId=u?u.id:null;$("err").textContent="";
+  editId=u?u.id:null;$("err").textContent="";avatarFile=null;avatarDataUrl=null;
+  $("favatar").value="";
   $("ttl").textContent=u?"Fahrer bearbeiten":"Fahrer anlegen";
-  $("fn").value=u?u.display_name:"";$("fnr").value=u?.car_number??"";$("fd").value=u?.discord_id||"";$("fs").value=u?.steam_id||"";$("ft").value=u?.twitch_login||"";
+  $("fn").value=u?u.display_name:"";$("fu").value=u?.username||"";
+  $("fuHint").textContent=u?"Leer lassen, um den aktuellen Benutzernamen zu behalten.":"Leer lassen, um ihn aus dem Anzeigenamen zu erzeugen.";
+  $("fnr").value=u?.car_number??"";$("fd").value=u?.discord_id||"";$("fs").value=u?.steam_id||"";$("ft").value=u?.twitch_login||"";
   $("fr").value=u?u.role:"driver";$("fa").checked=u?u.active:true;$("far").hidden=!u;
+  $("resetRow").hidden=!u;
+  $("tempPw").hidden=true;$("tempPw").innerHTML="";
+  setAvPreview(u?.avatar_url,u?.display_name);
   $("dlg").showModal();
+}
+$("favatar").onchange=()=>{
+  const file=$("favatar").files[0];if(!file)return;
+  if(file.size>2.5*1024*1024){alert("Bild zu groß (max. 2,5 MB).");$("favatar").value="";return}
+  avatarFile=file;
+  const reader=new FileReader();
+  reader.onload=()=>{avatarDataUrl=reader.result;setAvPreview(avatarDataUrl,$("fn").value)};
+  reader.readAsDataURL(file);
+};
+$("resetPw").onclick=async()=>{
+  if(!editId||!confirm("Neues Temp-Passwort generieren? Das alte Passwort wird ungültig."))return;
+  try{
+    const d=await api("/api/admin/users/"+editId,{method:"PATCH",body:JSON.stringify({reset_password:true})});
+    showTempPassword(d.temp_password,d.username);
+  }catch(e){$("err").textContent=e.message}
+};
+function showTempPassword(pw,username){
+  if(!pw)return;
+  $("tempPw").hidden=false;
+  $("tempPw").innerHTML="Temporäres Passwort für <b>"+username+"</b> — einmalig sichtbar, jetzt weitergeben: <code>"+pw+"</code>";
 }
 async function toggle(u){try{await api("/api/admin/users/"+u.id,{method:"PATCH",body:JSON.stringify({active:!u.active})});load()}catch(e){alert(e.message)}}
 $("new").onclick=()=>openEdit(null);
@@ -179,11 +233,23 @@ $("cancel").onclick=()=>$("dlg").close();
 $("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(load,250)};
 $("f").onsubmit=async e=>{
   e.preventDefault();$("err").textContent="";
-  const body={display_name:$("fn").value,car_number:$("fnr").value,discord_id:$("fd").value,steam_id:$("fs").value,twitch_login:$("ft").value,role:$("fr").value};
+  const body={display_name:$("fn").value,username:$("fu").value,car_number:$("fnr").value,discord_id:$("fd").value,steam_id:$("fs").value,twitch_login:$("ft").value,role:$("fr").value};
   try{
-    if(editId){body.active=$("fa").checked;await api("/api/admin/users/"+editId,{method:"PATCH",body:JSON.stringify(body)})}
-    else await api("/api/admin/users",{method:"POST",body:JSON.stringify(body)});
-    $("dlg").close();load();
+    let d;
+    if(editId){body.active=$("fa").checked;d=await api("/api/admin/users/"+editId,{method:"PATCH",body:JSON.stringify(body)})}
+    else d=await api("/api/admin/users",{method:"POST",body:JSON.stringify(body)});
+    const targetId=editId||d.id;
+    if(avatarDataUrl){
+      try{await api("/api/admin/users/"+targetId+"/avatar",{method:"POST",body:JSON.stringify({image:avatarDataUrl})})}
+      catch(avErr){$("err").textContent="Gespeichert, aber Bild-Upload fehlgeschlagen: "+avErr.message}
+    }
+    if(d.temp_password){
+      showTempPassword(d.temp_password,d.username);
+      editId=targetId;$("far").hidden=false;$("resetRow").hidden=false;$("ttl").textContent="Fahrer bearbeiten";
+      load();
+    }else{
+      $("dlg").close();load();
+    }
   }catch(x){$("err").textContent=x.message}
 };
 load();

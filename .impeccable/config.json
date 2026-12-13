@@ -74,6 +74,15 @@
         ],
         "createdAt": "2026-12-12T02:36:23.593Z",
         "reason": "user confirmed: explicitly asked for a more dramatic/'wow' login redesign with a glowing brand-red accent on the glass card and button over the photo backdrop, approved after seeing the result this session"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "admin/index.html"
+        ],
+        "createdAt": "2026-12-13T03:38:25.917Z",
+        "reason": "avPreview img intentionally has no src until JS sets it alongside removing [hidden]; never rendered broken"
       }
     ]
   }

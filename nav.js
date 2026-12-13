@@ -113,7 +113,7 @@
     document.documentElement.classList.add("ready");
     var box=document.createElement("div");box.className="acct";
     if(u.role==="admin")nav.querySelector(".tabs").insertAdjacentHTML("beforeend",tab(admin));
-    box.innerHTML='<button type="button" class="login nr"></button><span class="who"></span><button type="button" class="out">Abmelden</button>';
+    box.innerHTML=(u.avatar_url?'<img class="avatar" src="'+u.avatar_url+'" alt="">':'')+'<button type="button" class="login nr"></button><span class="who"></span><button type="button" class="out">Abmelden</button>';
     box.querySelector(".who").textContent=u.display_name;
     var nr=box.querySelector(".nr");
     function setNr(n){nr.textContent=n?"#"+n:"Fahrernummer setzen"}

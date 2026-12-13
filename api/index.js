@@ -1,6 +1,7 @@
 import pg from "pg";
 import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
+import { put } from "@vercel/blob";
 import { computeStintFuel, lapSeconds } from "./_lib/fuel.js";
 import { computeBlocks, recomputeReminders, distributeFreeStints, hasOverlap } from "./_lib/stints.js";
 
@@ -23,6 +24,7 @@ const init = () => (ready ||= q(`create table if not exists users (
   .then(() => q(`alter table users add column if not exists twitch_user_id text unique`))
   .then(() => q(`alter table users add column if not exists username text unique`))
   .then(() => q(`alter table users add column if not exists password_hash text`))
+  .then(() => q(`alter table users add column if not exists avatar_url text`))
   .then(() => q(`create table if not exists stint_plans (
   id serial primary key,
   name text,
@@ -168,7 +170,7 @@ async function currentUser(req) {
   const s = readSession(req);
   return s ? (await q("select * from users where id=$1 and active", [s.uid])).rows[0] || null : null;
 }
-const pub = u => ({ id: u.id, display_name: u.display_name, role: u.role, discord_id: u.discord_id, steam_id: u.steam_id, car_number: u.car_number, twitch_login: u.twitch_login });
+const pub = u => ({ id: u.id, display_name: u.display_name, role: u.role, discord_id: u.discord_id, steam_id: u.steam_id, car_number: u.car_number, twitch_login: u.twitch_login, avatar_url: u.avatar_url });
 
 // Dual-Auth für Routen, die sowohl vom Discord-Bot (Bot-Token) als auch per Session genutzt werden
 async function authEither(req) {
@@ -226,6 +228,23 @@ async function hashPassword(pw) {
   pw = String(pw ?? "");
   if (pw.length < MIN_PASSWORD_LENGTH) throw new HttpErr(400, `Passwort: mindestens ${MIN_PASSWORD_LENGTH} Zeichen.`);
   return bcrypt.hash(pw, 10);
+}
+// Admin legt Fahrer ohne eigenes Passwort an: ein zufälliges, gut lesbares Temp-Passwort
+// (keine 0/O/1/l/I, um Verwechslungen beim mündlichen Weitergeben zu vermeiden).
+function generateTempPassword() {
+  const abc = "ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+  return Array.from({ length: 12 }, () => abc[crypto.randomInt(abc.length)]).join("");
+}
+// Vorschlag für den Benutzernamen aus dem Anzeigenamen, mit Nummer bei Kollision —
+// Admin kann ihn im Formular trotzdem überschreiben.
+async function suggestUsername(displayName) {
+  const base = String(displayName ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "").slice(0, 16) || "fahrer";
+  const padded = base.length < 3 ? (base + "xxx").slice(0, 3) : base;
+  for (let i = 0; ; i++) {
+    const candidate = i === 0 ? padded : `${padded}${i}`;
+    const taken = (await q("select 1 from users where username=$1", [candidate])).rows[0];
+    if (!taken) return candidate;
+  }
 }
 function clean(o) {
   const name = String(o.display_name ?? "").trim();
@@ -392,7 +411,7 @@ async function adminUsers(req, res, url, id) {
   const m = req.method, b = req.body || {};
   if (m === "GET" && id === undefined) {
     const s = (url.searchParams.get("q") || "").trim();
-    const users = (await q(`select id,display_name,username,discord_id,steam_id,car_number,classes,role,active,created_at,twitch_login from users
+    const users = (await q(`select id,display_name,username,discord_id,steam_id,car_number,classes,role,active,created_at,twitch_login,avatar_url from users
       where $1='' or display_name ilike '%'||$1||'%' or username ilike '%'||$1||'%' or discord_id like '%'||$1||'%' or steam_id ilike '%'||$1||'%'
       order by active desc, lower(display_name)`, [s])).rows;
     const w = (await q("select count(*) filter (where discord_id is null) nd, count(*) filter (where steam_id is null) ns from users where active")).rows[0];
@@ -400,12 +419,12 @@ async function adminUsers(req, res, url, id) {
   }
   if (m === "POST" && id === undefined) {
     const v = clean(b);
-    if (!v.username) throw new HttpErr(400, "Benutzername fehlt.");
-    if (!b.password) throw new HttpErr(400, "Passwort fehlt.");
+    if (!v.username) v.username = await suggestUsername(v.display_name);
     await ensureFree("discord_id", v.discord_id); await ensureFree("steam_id", v.steam_id); await ensureFree("car_number", v.car_number); await ensureFree("twitch_login", v.twitch_login); await ensureFree("username", v.username);
-    const password_hash = await hashPassword(b.password);
+    const tempPassword = b.password ? null : generateTempPassword();
+    const password_hash = await hashPassword(tempPassword || b.password);
     const r = await q("insert into users(display_name,username,password_hash,discord_id,steam_id,car_number,classes,role,active,twitch_login) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *", [v.display_name, v.username, password_hash, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, v.twitch_login]);
-    return json(res, 201, omitHash(r.rows[0]));
+    return json(res, 201, { ...omitHash(r.rows[0]), temp_password: tempPassword || undefined });
   }
   if (m === "PATCH" && id !== undefined) {
     const cur = (await q("select * from users where id=$1", [id])).rows[0];
@@ -419,11 +438,29 @@ async function adminUsers(req, res, url, id) {
     // Admin ändert twitch_login manuell -> alte twitch_user_id aus einer früheren eigenen
     // OAuth-Verknüpfung verwerfen, sonst zeigen login und user_id auf verschiedene Accounts.
     const twitch_user_id = v.twitch_login === cur.twitch_login ? cur.twitch_user_id : null;
-    const password_hash = b.password ? await hashPassword(b.password) : cur.password_hash;
+    const tempPassword = b.reset_password ? generateTempPassword() : null;
+    const password_hash = tempPassword ? await hashPassword(tempPassword) : b.password ? await hashPassword(b.password) : cur.password_hash;
     const r = await q("update users set display_name=$1,discord_id=$2,steam_id=$3,car_number=$4,classes=$5,role=$6,active=$7,twitch_login=$9,twitch_user_id=$10,username=$11,password_hash=$12 where id=$8 returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, id, v.twitch_login, twitch_user_id, v.username, password_hash]);
-    return json(res, 200, omitHash(r.rows[0]));
+    return json(res, 200, { ...omitHash(r.rows[0]), temp_password: tempPassword || undefined });
   }
   throw new HttpErr(404, "Nicht gefunden.");
+}
+// Admin lädt ein Profilbild für einen Fahrer hoch (Base64-Data-URL im JSON-Body, kein
+// Multipart nötig) — landet in Vercel Blob, die URL wird am User gespeichert.
+// Keep comfortably under Vercel's ~4.5MB request body cap — base64 inflates the raw image by ~37%.
+const MAX_AVATAR_BYTES = 2.5 * 1024 * 1024;
+async function adminAvatar(req, res, id) {
+  const cur = (await q("select id from users where id=$1", [id])).rows[0];
+  if (!cur) throw new HttpErr(404, "Fahrer nicht gefunden.");
+  const dataUrl = String((req.body || {}).image || "");
+  const m = dataUrl.match(/^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/);
+  if (!m) throw new HttpErr(400, "Ungültiges Bild (PNG/JPEG/WebP/GIF als Data-URL erwartet).");
+  const buf = Buffer.from(m[2], "base64");
+  if (buf.length > MAX_AVATAR_BYTES) throw new HttpErr(413, "Bild zu groß (max. 4 MB).");
+  const ext = m[1].split("/")[1];
+  const blob = await put(`avatars/${id}-${Date.now()}.${ext}`, buf, { access: "public", contentType: m[1] });
+  await q("update users set avatar_url=$1 where id=$2", [blob.url, id]);
+  return json(res, 200, { avatar_url: blob.url });
 }
 
 // Events: Fuel-/Zeit-Berechnung für Stints
@@ -1009,6 +1046,11 @@ export default async function handler(req, res) {
     if (am) {
       requireAdmin(user);
       return await adminUsers(req, res, url, am[1] === undefined ? undefined : +am[1]);
+    }
+    const aav = path.match(/^\/api\/admin\/users\/(\d+)\/avatar$/);
+    if (aav && req.method === "POST") {
+      requireAdmin(user);
+      return await adminAvatar(req, res, +aav[1]);
     }
     if (path === "/api/admin/events") {
       requireAdmin(user);

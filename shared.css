@@ -44,6 +44,7 @@ body{padding-bottom:76px;padding-top:64px}
 /* Konto-Anzeige in der Navigation */
 .nav .navRight{display:flex;align-items:center;gap:14px;padding-right:8vw;flex:none}
 .nav .acct{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.9rem;white-space:nowrap;padding:0 0 0 26px}
+.nav .acct .avatar{width:26px;height:26px;border-radius:50%;object-fit:cover;flex:none}
 .nav .acct .who{color:var(--text)}
 .nav .acct .login,.nav .acct .out{color:var(--cyInk);background:none;border:1px solid var(--cy);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer}
 @media(max-width:860px){
