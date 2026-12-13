@@ -43,16 +43,12 @@ body{padding-bottom:76px;padding-top:64px}
 @media print{.nav{display:none}body::before{display:none}body{padding-bottom:0;padding-top:0}}
 /* Konto-Anzeige in der Navigation */
 .nav .navRight{display:flex;align-items:center;gap:14px;padding-right:8vw;flex:none}
-.nav .themeToggle{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex:none;border-radius:999px;background:none;border:1px solid var(--line);color:var(--mute);cursor:pointer;transition:border-color 160ms ease,color 160ms ease,transform 120ms ease-out}
-.nav .themeToggle:hover{border-color:var(--cy);color:var(--text)}
-.nav .themeToggle:active{transform:scale(.92)}
 .nav .acct{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:.9rem;white-space:nowrap;padding:0 0 0 26px}
 .nav .acct .who{color:var(--text)}
 .nav .acct .login,.nav .acct .out{color:var(--cyInk);background:none;border:1px solid var(--cy);border-radius:999px;padding:5px 12px;text-decoration:none;font:inherit;font-size:.85rem;cursor:pointer}
 @media(max-width:860px){
 .nav{background:var(--navbgSolid)}
 .nav .navRight{padding-right:0;gap:0;flex:none;width:0;overflow:visible}
-.nav .themeToggle{display:none}
 .nav .acct{position:fixed;top:8px;right:10px;max-width:calc(100vw - 20px);background:var(--navbgSolid);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px;z-index:30;flex-wrap:wrap;justify-content:flex-end}
 .nav .acct .login{border:0;padding:3px 8px}
 }
