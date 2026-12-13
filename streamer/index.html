@@ -6,13 +6,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Redline Racing Sim – Streamer</title>
 <style>
+/* Same cinematic photo stage as the homepage/login: fixed full-bleed, Ken Burns, radial vignette */
+.bgPhoto{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#09090a}
+.bgPhoto img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:brightness(.6) saturate(.9);transform:scale(1.1);animation:kenburns 28s ease-in-out infinite alternate}
+.bgPhoto::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(9,9,10,.1),rgba(9,9,10,.82) 85%)}
+@keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.18) translate(-1.5%,-1%)}}
+@media(prefers-reduced-motion:reduce){.bgPhoto img{animation:none}}
 .pageHead{padding:12px 8vw 0}
 .pageHead h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:clamp(2rem,4vw,3rem);margin:0}
 .pageBody{padding:36px 8vw 10vh}
 .desc{color:var(--mute);font-weight:300;margin:0 0 28px;max-width:60ch}
-.streamerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
-.streamerCard{display:block;background:var(--panel);padding:20px 22px;text-decoration:none;color:inherit;transition:background 160ms ease}
-a.streamerCard:hover{background:var(--panel2)}
+.streamerGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+/* Liquid Glass, regular variant — same material as the login card and the homepage panels */
+.streamerCard{display:block;border-radius:16px;
+  background:linear-gradient(rgba(255,255,255,.07),rgba(16,16,18,.5) 60%);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  padding:20px 22px;text-decoration:none;color:inherit;transition:border-color 160ms ease}
+a.streamerCard:hover{border-color:rgba(251,14,18,.4)}
 .streamerCard.offline{opacity:.55}
 .statusBadge{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px}
 .statusBadge::before{content:"";width:6px;height:6px;border-radius:50%}
@@ -25,10 +36,18 @@ a.streamerCard:hover{background:var(--panel2)}
 .streamerTitle{color:var(--mute);font-size:.88rem;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .streamerMeta{color:var(--mute);font-size:.78rem;margin-top:8px}
 .empty{color:var(--mute);padding:20px 0}
+.empty a{color:var(--cyInk)}
 </style>
 <link rel="stylesheet" href="../shared.css">
+<style>
+/* Liquid Glass, clear variant — topbar floats over the photo stage, same as the homepage */
+.nav{background:rgba(10,12,22,.3);
+  backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+  border-bottom:1px solid rgba(255,255,255,.12)}
+</style>
 </head>
 <body>
+<div class="bgPhoto"><img src="../img/nordschleife-wallpaper.jpg" alt=""></div>
 <main>
   <div class="pageHead"><h2>Streamer</h2></div>
   <div class="kerb"></div>
@@ -42,7 +61,7 @@ a.streamerCard:hover{background:var(--panel2)}
 const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function render(list){
   const box=document.getElementById("list");
-  if(!list||!list.length){box.innerHTML='<p class="empty">Noch niemand hat Twitch verknüpft. Über „Twitch verknüpfen" im Account-Menü nachholbar.</p>';return}
+  if(!list||!list.length){box.innerHTML='<p class="empty">Noch niemand hat Twitch verknüpft. Nachholbar unter <a href="../verknuepfungen/">Verknüpfungen</a>.</p>';return}
   box.innerHTML='<div class="streamerGrid">'+list.map(s=>{
     const href="https://twitch.tv/"+encodeURIComponent(s.twitch_login);
     if(s.live){
