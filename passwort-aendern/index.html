@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme=localStorage.getItem("crtg-theme")||"dark"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Passwort ändern – Redline Racing Sim</title>
+<style>
+.bgPhoto{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#09090a}
+.bgPhoto img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:brightness(.6) saturate(.9);transform:scale(1.1);animation:kenburns 26s ease-in-out infinite alternate}
+.bgPhoto::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(9,9,10,.1),rgba(9,9,10,.82) 85%)}
+@keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.18) translate(-1.5%,-1%)}}
+@media(prefers-reduced-motion:reduce){.bgPhoto img{animation:none}}
+main{max-width:500px;margin:9vh auto 0;padding:0 20px;position:relative;z-index:1;perspective:600px}
+/* Liquid Glass, regular variant — same material as login.html's box */
+.box{background:linear-gradient(rgba(255,255,255,.12),rgba(16,16,18,.78) 55%);
+  backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);
+  border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:30px 40px 26px;text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 24px 60px -16px rgba(0,0,0,.6)}
+.box img{display:block;width:100%;max-width:128px;height:auto;margin:2px auto 10px}
+.badge{display:inline-block;margin:0 0 10px;padding:6px 14px;border-radius:999px;
+  background:rgba(251,14,18,.14);border:1px solid rgba(251,14,18,.4);color:var(--cyInk);
+  font-size:.7rem;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+h1{margin:0 0 6px;font-family:var(--disp);font-weight:700;text-transform:uppercase;letter-spacing:-.01em;font-size:1.5rem}
+.hint{text-align:center;color:rgba(255,255,255,.9);margin:0 0 18px;font-size:.88rem;line-height:1.5}
+.alert{display:none;align-items:flex-start;gap:9px;text-align:left;background:rgba(255,90,94,.1);border:1px solid rgba(255,90,94,.35);color:var(--cyInk);border-radius:10px;padding:11px 14px;margin:0 0 16px;font-size:.85rem;line-height:1.4}
+.alert.show{display:flex}
+.alert svg{width:16px;height:16px;flex:none;margin-top:1px}
+.btn.go{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:13px 20px;font-size:1rem;
+  background:linear-gradient(rgba(255,122,124,.4),rgba(212,21,28,.8) 60%);border:1px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 28px -12px rgba(212,21,28,.5)}
+.field{text-align:left;margin:0 0 12px}
+.field label{display:block;font-size:.8rem;font-weight:600;color:#fff;margin:0 0 6px}
+.field input{width:100%;padding:12px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.06);color:#fff;font-size:.95rem;font-family:inherit;outline:none;
+  transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+.field input:focus{border-color:rgba(251,14,18,.5);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(251,14,18,.18)}
+.box>*{opacity:0}
+</style>
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* No chrome here either — a forced flow shouldn't let someone wander off before finishing it */
+.navWrap,footer{display:none}
+</style>
+</head>
+<body>
+<div class="bgPhoto"><img src="../img/nordschleife-wallpaper.jpg" alt=""></div>
+<main>
+  <div class="box">
+    <img src="../img/logo-wordmark.png" alt="Redline Racing Sim">
+    <span class="badge">Team-Zugang</span>
+    <h1>Neues Passwort</h1>
+    <div class="hint">Dein Zugang hat noch ein Temp-Passwort. Leg jetzt ein eigenes fest, bevor es weitergeht.</div>
+    <div id="msg" class="alert" role="alert">
+      <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 1.5 15 14H1Z"/><path d="M8 6.5v3.5"/><circle cx="8" cy="12" r=".6" fill="currentColor" stroke="none"/></svg>
+      <span id="msgText"></span>
+    </div>
+    <form id="pwForm" novalidate>
+      <div class="field">
+        <label for="pw1">Neues Passwort</label>
+        <input type="password" id="pw1" autocomplete="new-password" minlength="8" required>
+      </div>
+      <div class="field">
+        <label for="pw2">Wiederholen</label>
+        <input type="password" id="pw2" autocomplete="new-password" minlength="8" required>
+      </div>
+      <button class="btn go" type="submit">Passwort setzen</button>
+    </form>
+  </div>
+</main>
+<script src="../nav.js"></script>
+<script type="module">
+import { animate, stagger } from "https://esm.sh/motion@11";
+
+const msg=document.getElementById("msg"), msgText=document.getElementById("msgText");
+function showError(text){msgText.textContent=text;msg.classList.add("show");}
+
+const form=document.getElementById("pwForm");
+form.addEventListener("submit",async e=>{
+  e.preventDefault();
+  msg.classList.remove("show");
+  const pw1=document.getElementById("pw1").value;
+  const pw2=document.getElementById("pw2").value;
+  if(pw1.length<8){showError("Mindestens 8 Zeichen.");return;}
+  if(pw1!==pw2){showError("Die beiden Passwörter stimmen nicht überein.");return;}
+  try{
+    const r=await fetch("../api/me/password",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({password:pw1})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){showError(d.error||"Fehlgeschlagen.");return;}
+    location.href="../";
+  }catch{
+    showError("Server nicht erreichbar. Bitte versuche es noch einmal.");
+  }
+});
+
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const box=document.querySelector(".box");
+const fadeParts=document.querySelectorAll(".box>*");
+const easeOut=[0.22,1,0.36,1];
+if(reduced){
+  fadeParts.forEach(el=>el.style.opacity=1);
+}else{
+  (async()=>{
+    await animate(box,{opacity:[0,1],y:[44,0],scale:[.9,1]},{duration:.75,easing:easeOut}).finished;
+    animate(fadeParts,{opacity:[0,1],y:[22,0]},{delay:stagger(.1),duration:.55,easing:easeOut});
+  })();
+}
+</script>
+</body>
+</html>

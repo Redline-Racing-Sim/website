@@ -83,6 +83,15 @@
         ],
         "createdAt": "2026-12-13T03:38:25.917Z",
         "reason": "avPreview img intentionally has no src until JS sets it alongside removing [hidden]; never rendered broken"
+      },
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "passwort-aendern/index.html"
+        ],
+        "createdAt": "2026-12-13T05:21:49.803Z",
+        "reason": "same .btn.go glassProminent red glow already established and accepted on login.html, reused verbatim not newly invented"
       }
     ]
   }

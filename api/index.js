@@ -25,6 +25,7 @@ const init = () => (ready ||= q(`create table if not exists users (
   .then(() => q(`alter table users add column if not exists username text unique`))
   .then(() => q(`alter table users add column if not exists password_hash text`))
   .then(() => q(`alter table users add column if not exists avatar_url text`))
+  .then(() => q(`alter table users add column if not exists must_change_password boolean not null default false`))
   .then(() => q(`create table if not exists stint_plans (
   id serial primary key,
   name text,
@@ -170,7 +171,7 @@ async function currentUser(req) {
   const s = readSession(req);
   return s ? (await q("select * from users where id=$1 and active", [s.uid])).rows[0] || null : null;
 }
-const pub = u => ({ id: u.id, display_name: u.display_name, role: u.role, discord_id: u.discord_id, steam_id: u.steam_id, car_number: u.car_number, twitch_login: u.twitch_login, avatar_url: u.avatar_url });
+const pub = u => ({ id: u.id, display_name: u.display_name, role: u.role, discord_id: u.discord_id, steam_id: u.steam_id, car_number: u.car_number, twitch_login: u.twitch_login, avatar_url: u.avatar_url, must_change_password: u.must_change_password });
 
 // Dual-Auth für Routen, die sowohl vom Discord-Bot (Bot-Token) als auch per Session genutzt werden
 async function authEither(req) {
@@ -276,6 +277,15 @@ async function passwordLogin(req, res) {
   if (!u || !u.password_hash || !ok) return json(res, 401, { error: "Benutzername oder Passwort falsch." });
   if (!u.active) return json(res, 403, { error: "Konto ist deaktiviert." });
   setCookie(res, "crtg_session", makeSession(u.id), b.remember ? 30 * 86400 : null);
+  return json(res, 200, { ok: true, must_change_password: u.must_change_password });
+}
+
+// Pflicht-Passwortwechsel nach Admin-generiertem Temp-Passwort (oder freiwillig jederzeit) —
+// kein aktuelles Passwort nötig, die Session-Cookie beweist schon, wer eingeloggt ist.
+async function changeOwnPassword(req, res, user) {
+  if (!user) throw new HttpErr(401, "Nicht angemeldet.");
+  const password_hash = await hashPassword((req.body || {}).password);
+  await q("update users set password_hash=$1, must_change_password=false where id=$2", [password_hash, user.id]);
   return json(res, 200, { ok: true });
 }
 
@@ -421,10 +431,10 @@ async function adminUsers(req, res, url, id) {
     const v = clean(b);
     if (!v.username) v.username = await suggestUsername(v.display_name);
     await ensureFree("discord_id", v.discord_id); await ensureFree("steam_id", v.steam_id); await ensureFree("car_number", v.car_number); await ensureFree("twitch_login", v.twitch_login); await ensureFree("username", v.username);
-    const tempPassword = b.password ? null : generateTempPassword();
-    const password_hash = await hashPassword(tempPassword || b.password);
-    const r = await q("insert into users(display_name,username,password_hash,discord_id,steam_id,car_number,classes,role,active,twitch_login) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) returning *", [v.display_name, v.username, password_hash, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, v.twitch_login]);
-    return json(res, 201, { ...omitHash(r.rows[0]), temp_password: tempPassword || undefined });
+    const tempPassword = b.password || generateTempPassword();
+    const password_hash = await hashPassword(tempPassword);
+    const r = await q("insert into users(display_name,username,password_hash,discord_id,steam_id,car_number,classes,role,active,twitch_login,must_change_password) values($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,true) returning *", [v.display_name, v.username, password_hash, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, v.twitch_login]);
+    return json(res, 201, { ...omitHash(r.rows[0]), temp_password: tempPassword });
   }
   if (m === "PATCH" && id !== undefined) {
     const cur = (await q("select * from users where id=$1", [id])).rows[0];
@@ -438,9 +448,10 @@ async function adminUsers(req, res, url, id) {
     // Admin ändert twitch_login manuell -> alte twitch_user_id aus einer früheren eigenen
     // OAuth-Verknüpfung verwerfen, sonst zeigen login und user_id auf verschiedene Accounts.
     const twitch_user_id = v.twitch_login === cur.twitch_login ? cur.twitch_user_id : null;
-    const tempPassword = b.reset_password ? generateTempPassword() : null;
-    const password_hash = tempPassword ? await hashPassword(tempPassword) : b.password ? await hashPassword(b.password) : cur.password_hash;
-    const r = await q("update users set display_name=$1,discord_id=$2,steam_id=$3,car_number=$4,classes=$5,role=$6,active=$7,twitch_login=$9,twitch_user_id=$10,username=$11,password_hash=$12 where id=$8 returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, id, v.twitch_login, twitch_user_id, v.username, password_hash]);
+    const tempPassword = b.reset_password ? generateTempPassword() : b.password || null;
+    const password_hash = tempPassword ? await hashPassword(tempPassword) : cur.password_hash;
+    const must_change_password = tempPassword ? true : cur.must_change_password;
+    const r = await q("update users set display_name=$1,discord_id=$2,steam_id=$3,car_number=$4,classes=$5,role=$6,active=$7,twitch_login=$9,twitch_user_id=$10,username=$11,password_hash=$12,must_change_password=$13 where id=$8 returning *", [v.display_name, v.discord_id, v.steam_id, v.car_number, v.classes, v.role, v.active, id, v.twitch_login, twitch_user_id, v.username, password_hash, must_change_password]);
     return json(res, 200, { ...omitHash(r.rows[0]), temp_password: tempPassword || undefined });
   }
   throw new HttpErr(404, "Nicht gefunden.");
@@ -1027,6 +1038,7 @@ export default async function handler(req, res) {
       return json(res, 200, pub(r.rows[0]));
     }
     if (path === "/api/me") return user ? json(res, 200, pub(user)) : json(res, 401, { error: "Nicht angemeldet." });
+    if (path === "/api/me/password" && req.method === "POST") return await changeOwnPassword(req, res, user);
     if (path === "/api/auth/steam") return steamLogin(req, res, user);
     if (path === "/api/auth/steam/callback") return await steamCallback(req, res, url, user);
     if (path === "/api/auth/twitch") return twitchLogin(req, res, user);

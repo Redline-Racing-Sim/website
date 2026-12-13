@@ -115,7 +115,7 @@ form.addEventListener("submit",async e=>{
     const r=await fetch("/api/auth/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password,remember})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){showError(d.error||"Anmeldung fehlgeschlagen.");return;}
-    location.href="/";
+    location.href=d.must_change_password?"/passwort-aendern/":"/";
   }catch{
     showError("Server nicht erreichbar. Bitte versuche es noch einmal.");
   }

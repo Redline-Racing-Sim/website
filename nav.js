@@ -98,7 +98,8 @@
   // Zugriff nur für angemeldete Nutzer: login.html und die rechtlichen Pflichtseiten sind Ausnahmen
   var isLogin=/\/login\.html$/.test(location.pathname);
   var isLegal=/\/(datenschutz|nutzungsbedingungen)\/?$/.test(here);
-  if(isLogin||isLegal){document.documentElement.classList.add("ready");}
+  var isPwChange=/\/passwort-aendern\/?$/.test(here);
+  if(isLogin||isLegal||isPwChange){document.documentElement.classList.add("ready");}
   fetch(base+"api/me",{credentials:"same-origin"}).then(function(r){
     if(r.status===401)return {anon:true};
     return r.ok?r.json():null;
@@ -110,6 +111,8 @@
       navRight.appendChild(box);
       return;
     }
+    // Admin-generiertes Temp-Passwort erzwingt einen Wechsel, bevor es irgendwo sonst weitergeht
+    if(u.must_change_password&&!isPwChange&&!isLegal){location.href=base+"passwort-aendern/";return;}
     document.documentElement.classList.add("ready");
     var box=document.createElement("div");box.className="acct";
     if(u.role==="admin")nav.querySelector(".tabs").insertAdjacentHTML("beforeend",tab(admin));

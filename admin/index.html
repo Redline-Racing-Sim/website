@@ -128,7 +128,9 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
     <div class="hint">Nur der Nutzername, kein Link nötig. Manuelle Verknüpfung — ersetzt die eigene Twitch-Anmeldung des Fahrers, falls vorhanden. Ein leeres Feld löst die Verknüpfung.</div>
     <label for="fr">Rolle</label><select id="fr"><option value="driver">Fahrer</option><option value="admin">Admin</option></select>
     <label class="row" id="far"><input type="checkbox" id="fa" style="width:auto"> Konto aktiv</label>
-    <div class="row" id="resetRow" hidden><button type="button" class="rowBtn" id="resetPw">Passwort zurücksetzen</button></div>
+    <label for="fp" id="fpLabel">Temporäres Passwort</label>
+    <div class="row"><input id="fp" style="font-family:var(--mono)" autocomplete="off" placeholder="leer lassen → beim Anlegen automatisch"><button type="button" class="rowBtn" id="genPw">Generieren</button></div>
+    <div class="hint" id="fpHint">Wird dem Fahrer beim ersten Login abverlangt, ein eigenes zu setzen.</div>
     <div class="tempPw" id="tempPw" hidden></div>
     <div class="err" id="err" role="alert"></div>
     <div class="row" style="justify-content:flex-end"><button type="button" class="rowBtn" id="cancel">Schließen</button><button class="go addBtn" id="save">Speichern</button></div>
@@ -202,7 +204,9 @@ function openEdit(u){
   $("fuHint").textContent=u?"Leer lassen, um den aktuellen Benutzernamen zu behalten.":"Leer lassen, um ihn aus dem Anzeigenamen zu erzeugen.";
   $("fnr").value=u?.car_number??"";$("fd").value=u?.discord_id||"";$("fs").value=u?.steam_id||"";$("ft").value=u?.twitch_login||"";
   $("fr").value=u?u.role:"driver";$("fa").checked=u?u.active:true;$("far").hidden=!u;
-  $("resetRow").hidden=!u;
+  $("fp").value="";
+  $("fpLabel").textContent=u?"Neues Passwort setzen":"Temporäres Passwort";
+  $("fp").placeholder=u?"leer lassen → Passwort bleibt wie es ist":"leer lassen → beim Anlegen automatisch";
   $("tempPw").hidden=true;$("tempPw").innerHTML="";
   setAvPreview(u?.avatar_url,u?.display_name);
   $("dlg").showModal();
@@ -215,12 +219,9 @@ $("favatar").onchange=()=>{
   reader.onload=()=>{avatarDataUrl=reader.result;setAvPreview(avatarDataUrl,$("fn").value)};
   reader.readAsDataURL(file);
 };
-$("resetPw").onclick=async()=>{
-  if(!editId||!confirm("Neues Temp-Passwort generieren? Das alte Passwort wird ungültig."))return;
-  try{
-    const d=await api("/api/admin/users/"+editId,{method:"PATCH",body:JSON.stringify({reset_password:true})});
-    showTempPassword(d.temp_password,d.username);
-  }catch(e){$("err").textContent=e.message}
+const PW_CHARS="ABCDEFGHJKMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+$("genPw").onclick=()=>{
+  $("fp").value=Array.from({length:12},()=>PW_CHARS[Math.floor(Math.random()*PW_CHARS.length)]).join("");
 };
 function showTempPassword(pw,username){
   if(!pw)return;
@@ -233,7 +234,7 @@ $("cancel").onclick=()=>$("dlg").close();
 $("q").oninput=()=>{clearTimeout(timer);timer=setTimeout(load,250)};
 $("f").onsubmit=async e=>{
   e.preventDefault();$("err").textContent="";
-  const body={display_name:$("fn").value,username:$("fu").value,car_number:$("fnr").value,discord_id:$("fd").value,steam_id:$("fs").value,twitch_login:$("ft").value,role:$("fr").value};
+  const body={display_name:$("fn").value,username:$("fu").value,password:$("fp").value,car_number:$("fnr").value,discord_id:$("fd").value,steam_id:$("fs").value,twitch_login:$("ft").value,role:$("fr").value};
   try{
     let d;
     if(editId){body.active=$("fa").checked;d=await api("/api/admin/users/"+editId,{method:"PATCH",body:JSON.stringify(body)})}
@@ -245,7 +246,8 @@ $("f").onsubmit=async e=>{
     }
     if(d.temp_password){
       showTempPassword(d.temp_password,d.username);
-      editId=targetId;$("far").hidden=false;$("resetRow").hidden=false;$("ttl").textContent="Fahrer bearbeiten";
+      editId=targetId;$("far").hidden=false;$("ttl").textContent="Fahrer bearbeiten";
+      $("fp").value="";$("fpLabel").textContent="Neues Passwort setzen";$("fp").placeholder="leer lassen → Passwort bleibt wie es ist";
       load();
     }else{
       $("dlg").close();load();
