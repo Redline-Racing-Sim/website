@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.dataset.theme=localStorage.getItem("crtg-theme")||"dark"</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verknüpfungen – Redline Racing Sim</title>
+<style>
+/* Same cinematic photo stage as the homepage/login: fixed full-bleed, Ken Burns, radial vignette */
+.bgPhoto{position:fixed;inset:0;z-index:-2;overflow:hidden;background:#09090a}
+.bgPhoto img{width:100%;height:100%;object-fit:cover;object-position:60% 55%;filter:brightness(.6) saturate(.9);transform:scale(1.1);animation:kenburns 28s ease-in-out infinite alternate}
+.bgPhoto::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 60% at 50% 45%,rgba(9,9,10,.1),rgba(9,9,10,.82) 85%)}
+@keyframes kenburns{from{transform:scale(1.1)}to{transform:scale(1.18) translate(-1.5%,-1%)}}
+@media(prefers-reduced-motion:reduce){.bgPhoto img{animation:none}}
+.pageHead{padding:12px 8vw 0}
+.pageHead h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:clamp(2rem,4vw,3rem);margin:0}
+.pageBody{padding:36px 8vw 10vh}
+.linkGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;max-width:980px}
+/* Liquid Glass, regular variant — same material as the login card and the panel grid */
+.linkCard{display:block;padding:28px 26px;border-radius:16px;
+  background:linear-gradient(rgba(255,255,255,.07),rgba(16,16,18,.5) 60%);
+  backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.1);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14);
+  transition:border-color 160ms ease,opacity 300ms ease;opacity:0}
+.linkCard h3{font-family:var(--disp);font-weight:600;text-transform:uppercase;font-size:1.2rem;margin:0 0 10px;color:var(--text)}
+.linkCard .status{color:var(--mute);font-size:.92rem;margin:0 0 18px;line-height:1.5}
+.linkCard .status b{color:var(--text);font-weight:600}
+.linkCard .go{display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--body);font-size:1rem;font-weight:600;color:var(--cyInk);background:rgba(251,14,18,.14);border:1px solid rgba(251,14,18,.4);border-radius:999px;padding:9px 20px;transition:border-color 160ms ease,color 160ms ease}
+.linkCard .go:hover{color:var(--vi);border-color:var(--vi)}
+.linkCard.linked{border-color:rgba(61,220,151,.3)}
+.linkCard.linked .badge{display:inline-block;color:#3ddc97;background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.4);border-radius:999px;padding:5px 14px;font-size:.82rem;font-weight:600}
+</style>
+<link rel="stylesheet" href="../shared.css">
+<style>
+/* Liquid Glass, clear variant — topbar/ticker float over the photo stage, same as the homepage */
+.nav{background:rgba(10,12,22,.3);
+  backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35);
+  border-bottom:1px solid rgba(255,255,255,.12)}
+.ticker{background:rgba(10,12,22,.22);backdrop-filter:blur(10px) saturate(1.3);-webkit-backdrop-filter:blur(10px) saturate(1.3)}
+</style>
+</head>
+<body>
+<div class="bgPhoto"><img src="../img/nordschleife-wallpaper.jpg" alt=""></div>
+<main>
+  <div class="pageHead"><h2>Verknüpfungen</h2></div>
+  <div class="kerb"></div>
+  <div class="pageBody">
+    <div class="linkGrid" id="linkGrid">
+      <div class="linkCard" id="cardSteam">
+        <h3>Steam</h3>
+        <p class="status" id="steamStatus">Lädt …</p>
+        <a class="go" id="steamAction" href="../api/auth/steam">Verknüpfen</a>
+      </div>
+      <div class="linkCard" id="cardTwitch">
+        <h3>Twitch</h3>
+        <p class="status" id="twitchStatus">Lädt …</p>
+        <a class="go" id="twitchAction" href="../api/auth/twitch">Verknüpfen</a>
+      </div>
+      <div class="linkCard" id="cardDiscord">
+        <h3>Discord</h3>
+        <p class="status" id="discordStatus">Lädt …</p>
+      </div>
+    </div>
+  </div>
+</main>
+<div class="tireBand"><img src="../img/tires.jpg" alt="Renn-Slicks auf Felgen, Boxengasse"></div>
+<script src="../nav.js"></script>
+<script type="module">
+import { animate, stagger } from "https://esm.sh/motion@11";
+const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const easeOut=[0.22,1,0.36,1];
+const cards=document.querySelectorAll(".linkCard");
+
+fetch("../api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null).then(u=>{
+  if(!u)return;
+  const steamCard=document.getElementById("cardSteam");
+  const steamAction=document.getElementById("steamAction");
+  if(u.steam_id){
+    steamCard.classList.add("linked");
+    document.getElementById("steamStatus").innerHTML='<span class="badge">Verknüpft</span><br><br>Steam-ID: <b>'+u.steam_id+'</b>';
+    steamAction.remove();
+  }else{
+    document.getElementById("steamStatus").textContent="Noch nicht verknüpft.";
+  }
+
+  const twitchCard=document.getElementById("cardTwitch");
+  const twitchAction=document.getElementById("twitchAction");
+  if(u.twitch_login){
+    twitchCard.classList.add("linked");
+    document.getElementById("twitchStatus").innerHTML='<span class="badge">Verknüpft</span><br><br>Twitch: <b>'+u.twitch_login+'</b>';
+    twitchAction.remove();
+  }else{
+    document.getElementById("twitchStatus").textContent="Noch nicht verknüpft.";
+  }
+
+  const discordCard=document.getElementById("cardDiscord");
+  if(u.discord_id){
+    discordCard.classList.add("linked");
+    document.getElementById("discordStatus").innerHTML='<span class="badge">Verknüpft</span><br><br>Discord-ID: <b>'+u.discord_id+'</b>';
+  }else{
+    document.getElementById("discordStatus").textContent="Noch nicht verknüpft — ein Admin kann das im Kader hinterlegen.";
+  }
+});
+
+if(reduced){
+  cards.forEach(el=>el.style.opacity=1);
+}else{
+  animate(cards,{opacity:[0,1],y:[20,0]},{delay:stagger(.08),duration:.55,easing:easeOut});
+}
+</script>
+</body>
+</html>

@@ -6,7 +6,8 @@
     ["stintplan/","Stintplaner",'<path d="M3 2v12"/><path d="M3 2.5 12.5 5 3 7.5"/>'],
     ["meine-stints/","Meine Stints",'<circle cx="8" cy="8" r="6"/><path d="M8 4.5V8l3 2"/>'],
     ["sprit/","Sprit-Rechner",'<path d="M8 2c2.2 2.8 4 5.3 4 7.4A4 4 0 0 1 4 9.4C4 7.3 5.8 4.8 8 2Z"/>'],
-    ["streamer/","Streamer",'<rect x="2" y="4" width="8" height="8" rx="1.3"/><path d="M10 7 13.5 5 13.5 11 10 9Z"/>']
+    ["streamer/","Streamer",'<rect x="2" y="4" width="8" height="8" rx="1.3"/><path d="M10 7 13.5 5 13.5 11 10 9Z"/>'],
+    ["verknuepfungen/","Verknüpfungen",'<path d="M6.5 9.5 9.5 6.5"/><path d="M4.5 11.5 2.5 9.5a3 3 0 0 1 0-4.2l1-1a3 3 0 0 1 4.2 0l1 1"/><path d="M11.5 4.5 13.5 6.5a3 3 0 0 1 0 4.2l-1 1a3 3 0 0 1-4.2 0l-1-1"/>']
     // Nachbesprechung-Tab absichtlich noch nicht hier — Seite ist fertig, aber auf
     // User-Wunsch erst live schalten wenn ausdrücklich freigegeben:
     // ["nachbesprechung/","Nachbesprechung",'<rect x="3" y="2" width="10" height="12" rx="1.3"/><path d="M6 2h4v1.5H6z"/><path d="M5.5 7h5M5.5 9.5h5M5.5 12h3"/>']
@@ -112,7 +113,7 @@
     document.documentElement.classList.add("ready");
     var box=document.createElement("div");box.className="acct";
     if(u.role==="admin")nav.querySelector(".tabs").insertAdjacentHTML("beforeend",tab(admin));
-    box.innerHTML=(u.steam_id?"":'<a class="login" href="'+base+'api/auth/steam">Steam verknüpfen</a>')+(u.twitch_login?"":'<a class="login" href="'+base+'api/auth/twitch">Twitch verknüpfen</a>')+'<button type="button" class="login nr"></button><span class="who"></span><button type="button" class="out">Abmelden</button>';
+    box.innerHTML='<button type="button" class="login nr"></button><span class="who"></span><button type="button" class="out">Abmelden</button>';
     box.querySelector(".who").textContent=u.display_name;
     var nr=box.querySelector(".nr");
     function setNr(n){nr.textContent=n?"#"+n:"Fahrernummer setzen"}
