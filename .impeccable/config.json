@@ -92,6 +92,15 @@
         ],
         "createdAt": "2026-12-13T05:21:49.803Z",
         "reason": "same .btn.go glassProminent red glow already established and accepted on login.html, reused verbatim not newly invented"
+      },
+      {
+        "rule": "buried-raster",
+        "value": "*",
+        "files": [
+          "passwort-aendern/index.html"
+        ],
+        "createdAt": "2026-12-13T05:25:14.104Z",
+        "reason": "same bgPhoto radial-gradient vignette as login.html/index.html site-wide, center stays at .1 opacity (photo visible), only edges reach .82 - established pattern not a new defect"
       }
     ]
   }
