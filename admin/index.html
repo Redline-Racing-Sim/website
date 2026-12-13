@@ -36,7 +36,8 @@ h1{margin:0;font-family:var(--disp);font-weight:600;text-transform:uppercase;fon
 tr.off td{opacity:.5}
 .miss{color:#ffa94d}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
 .role.admin{color:var(--vi);font-weight:600}
-.classPicker{display:flex;gap:5px;flex-wrap:wrap;max-width:220px}
+.classPicker{display:flex;gap:5px;flex-wrap:wrap;width:220px}
+.table th:nth-child(7),.table td:nth-child(7){min-width:240px}
 .classChip{font-family:var(--mono);font-size:.72rem;font-weight:600;padding:4px 9px;border-radius:999px;background:var(--panel2);color:var(--mute);border:1px solid var(--line);transition:background 140ms ease,color 140ms ease,border-color 140ms ease,transform 120ms ease-out}
 .classChip:hover{border-color:var(--cy)}
 .classChip:active{transform:scale(.94)}
@@ -49,9 +50,9 @@ tr.off td{opacity:.5}
 /* Discord-/Steam-ID sind lang und selten auf einen Blick nötig — beim Bearbeiten
    stehen sie weiterhin vollständig im Dialog. Ausblenden statt endlos scrollen müssen. */
 .table{min-width:0}
-.table th:nth-child(3),.table td:nth-child(3),.table th:nth-child(4),.table td:nth-child(4){display:none}
+.table th:nth-child(4),.table td:nth-child(4),.table th:nth-child(5),.table td:nth-child(5){display:none}
 .table th,.table td{padding:8px 8px;font-size:.85rem}
-.table td:nth-child(6){min-width:158px}
+.table td:nth-child(7){min-width:158px}
 .classPicker{gap:4px;max-width:none}
 .classChip{padding:3px 7px;font-size:.68rem}
 .rowBtn{padding:6px 11px;font-size:.78rem;margin-right:4px}
@@ -77,8 +78,8 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
 .avPlaceholder{display:flex;align-items:center;justify-content:center;color:var(--mute);font-family:var(--mono);font-size:.7rem}
 .tempPw{background:rgba(61,220,151,.12);border:1px solid rgba(61,220,151,.4);border-radius:10px;padding:12px 14px;margin:12px 0;font-size:.9rem;color:var(--text)}
 .tempPw code{font-family:var(--mono);font-size:1.05rem;font-weight:600;color:#3ddc97;user-select:all}
-.avatarCell img{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid rgba(255,255,255,.14)}
-.avatarCell .avPlaceholder{width:34px;height:34px;border-radius:50%;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-size:.62rem;color:var(--mute)}
+.avatarCell img{width:48px;height:48px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1px solid rgba(255,255,255,.14)}
+.avatarCell .avPlaceholder{width:48px;height:48px;border-radius:50%;background:var(--panel2);display:inline-flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--mute)}
 </style>
 <link rel="stylesheet" href="../shared.css">
 <style>
