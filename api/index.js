@@ -320,6 +320,33 @@ async function twitchCallback(req, res, url, user) {
   redirect(res, "/");
 }
 
+// Discord-Verknüpfung (echtes OAuth2, nur identify-Scope): hängt die verifizierte Discord-ID
+// an den eingeloggten Nutzer. Kein Login-Weg mehr über Discord, nur noch Verknüpfung.
+const discordRedirectUri = req => baseUrl(req) + "/api/auth/discord/callback";
+function discordLogin(req, res, user) {
+  if (!user) return redirect(res, "/login.html");
+  const p = new URLSearchParams({ client_id: process.env.DISCORD_CLIENT_ID, response_type: "code", redirect_uri: discordRedirectUri(req), scope: "identify" });
+  redirect(res, "https://discord.com/api/oauth2/authorize?" + p);
+}
+async function discordCallback(req, res, url, user) {
+  if (!user) return redirect(res, "/login.html");
+  const code = url.searchParams.get("code");
+  if (!code) return redirect(res, "/?error=discord");
+  const tr = await fetch("https://discord.com/api/oauth2/token", {
+    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ client_id: process.env.DISCORD_CLIENT_ID, client_secret: process.env.DISCORD_CLIENT_SECRET, grant_type: "authorization_code", code, redirect_uri: discordRedirectUri(req) }),
+  });
+  if (!tr.ok) return redirect(res, "/?error=discord");
+  const { access_token } = await tr.json();
+  const ur = await fetch("https://discord.com/api/users/@me", { headers: { Authorization: "Bearer " + access_token } });
+  if (!ur.ok) return redirect(res, "/?error=discord");
+  const d = await ur.json();
+  if (!d?.id) return redirect(res, "/?error=discord");
+  await ensureFree("discord_id", d.id, user.id);
+  await q("update users set discord_id=$1 where id=$2", [d.id, user.id]);
+  redirect(res, "/");
+}
+
 // App-Access-Token (client_credentials, kein Nutzer-Login) für den Live-Check — modulweit
 // gecacht, bei Cold-Start einfach neu geholt.
 let twitchAppToken = null, twitchAppTokenExp = 0;
@@ -967,6 +994,8 @@ export default async function handler(req, res) {
     if (path === "/api/auth/steam/callback") return await steamCallback(req, res, url, user);
     if (path === "/api/auth/twitch") return twitchLogin(req, res, user);
     if (path === "/api/auth/twitch/callback") return await twitchCallback(req, res, url, user);
+    if (path === "/api/auth/discord") return discordLogin(req, res, user);
+    if (path === "/api/auth/discord/callback") return await discordCallback(req, res, url, user);
     if (path === "/api/twitch/status" && req.method === "GET") {
       if (!user) throw new HttpErr(401, "Nicht angemeldet.");
       return await twitchStatus(res);

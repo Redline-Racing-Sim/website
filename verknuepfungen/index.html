@@ -60,6 +60,7 @@
       <div class="linkCard" id="cardDiscord">
         <h3>Discord</h3>
         <p class="status" id="discordStatus">Lädt …</p>
+        <a class="go" id="discordAction" href="../api/auth/discord">Verknüpfen</a>
       </div>
     </div>
   </div>
@@ -95,11 +96,13 @@ fetch("../api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch
   }
 
   const discordCard=document.getElementById("cardDiscord");
+  const discordAction=document.getElementById("discordAction");
   if(u.discord_id){
     discordCard.classList.add("linked");
     document.getElementById("discordStatus").innerHTML='<span class="badge">Verknüpft</span><br><br>Discord-ID: <b>'+u.discord_id+'</b>';
+    discordAction.remove();
   }else{
-    document.getElementById("discordStatus").textContent="Noch nicht verknüpft — ein Admin kann das im Kader hinterlegen.";
+    document.getElementById("discordStatus").textContent="Noch nicht verknüpft.";
   }
 });
 
