@@ -136,7 +136,7 @@ body{background:#fff;color:#111;font-size:12pt}
   <button id="fNew" type="button" class="go sideBtn">Neues Event</button>
   <button id="fEdit" type="button" class="go sideBtn">Ausgewähltes bearbeiten</button>
   <button id="fDel" type="button" class="go sideBtn danger">Ausgewähltes löschen</button>
-  <p class="fieldHint">Löschen entfernt das Event unwiderruflich inkl. aller Stints — unabhängig vom Status.</p>
+  <p class="fieldHint">Löschen entfernt das Event unwiderruflich inkl. aller Stints, unabhängig vom Status.</p>
   <div class="field"><label for="fName">Name</label><input id="fName" placeholder="z. B. 6H Spa"></div>
   <div class="field"><label for="fTrack">Strecke</label><select class="trackSelect" id="fTrack"></select></div>
   <div class="field"><label for="fClass">Klasse</label><select class="trackSelect" id="fClass"><option value="GT2">GT2</option><option value="GT3">GT3</option><option value="GT4">GT4</option><option value="CUP">CUP</option><option value="ST">ST</option><option value="CHL">CHL</option><option value="TCX">TCX</option></select></div>
@@ -162,7 +162,7 @@ body{background:#fff;color:#111;font-size:12pt}
   </div>
   <div class="field"><label for="fRes">Reserve (Runden)</label><input id="fRes" type="number" step="1" min="0" placeholder="1"></div>
   <div class="fieldGroup">Erinnerungen &amp; Discord</div>
-  <div class="field"><label for="fLead">Erinnerungsstufen (Minuten vorher, kommagetrennt)</label><input id="fLead" placeholder="1440,120,20"><p class="fieldHint">* legt fest, wie viele Minuten vor dem Start erinnert wird — 1440 = 1 Tag, 120 = 2 Std, 20 = 20 Min vorher.</p></div>
+  <div class="field"><label for="fLead">Erinnerungsstufen (Minuten vorher, kommagetrennt)</label><input id="fLead" placeholder="1440,120,20"><p class="fieldHint">* legt fest, wie viele Minuten vor dem Start erinnert wird: 1440 = 1 Tag, 120 = 2 Std, 20 = 20 Min vorher.</p></div>
   <div class="fieldRow">
     <div class="field"><label for="fVoice">Voice-Kanal-ID (optional)</label><input id="fVoice" placeholder="Server-Standard"></div>
   </div>
@@ -249,7 +249,7 @@ function renderBanner(){
     const left=new Date(EV.signup_closes_at)-now,mins=Math.max(0,Math.floor(left/60000));
     const d=Math.floor(mins/1440),h=Math.floor(mins%1440/60),m=mins%60;
     const txt=d>0?d+" Tag"+(d===1?"":"en")+", "+h+" Stunde"+(h===1?"":"n"):h>0?h+" Stunde"+(h===1?"":"n")+", "+m+" Minute"+(m===1?"":"n"):m+" Minute"+(m===1?"":"n");
-    return set("var(--gr)","Anmeldung schließt in",esc(txt),"Bis "+esc(DT(EV.signup_closes_at))+" — freie Stunden anklicken.");
+    return set("var(--gr)","Anmeldung schließt in",esc(txt),"Bis "+esc(DT(EV.signup_closes_at))+": freie Stunden anklicken.");
   }
   if(ph==="after_signup")return set("#ffa94d","Anmeldung geschlossen","Geschlossen","Wer sich nicht einträgt, bekommt was noch frei ist.");
   if(ph==="locked")return set("#3ddc97","Plan festgeschrieben","Festgeschrieben","Erinnerungen sind erzeugt. Änderungen nur noch durch einen Admin.");
@@ -271,7 +271,7 @@ function renderGrid(){
     if(live)cls.push("live");
     const hit=ADMIN||(!past&&(mine?canRelease:!s.assigned_user&&canClaim));
     if(hit)cls.push("hit");
-    const name=mine?"Du":s.assigned_user?esc(s.assigned_user.display_name):(past?"frei — verpasst":"frei — eintragen");
+    const name=mine?"Du":s.assigned_user?esc(s.assigned_user.display_name):(past?"frei (verpasst)":"frei (eintragen)");
     const liveSuffix=s.assigned_user&&live?" · läuft":"";
     const sel=ADMIN&&openCell===s.number
       ?'<select data-as="'+s.number+'" aria-label="Fahrer für Stint '+s.number+'"><option value="">— frei —</option>'
@@ -309,7 +309,7 @@ function renderView(){
 
   const ph=phaseOf(EV,new Date());
   $("gridHint").textContent=ADMIN
-    ?"Admin: Feld anklicken, um einen Fahrer direkt zuzuweisen oder freizugeben — jederzeit, unabhängig vom Anmeldefenster."
+    ?"Admin: Feld anklicken, um einen Fahrer direkt zuzuweisen oder freizugeben, jederzeit und unabhängig vom Anmeldefenster."
     :ph==="signup_open"?"Freie Stunde anklicken = eintragen. Eigene Stunde anklicken = wieder freigeben."
     :ph==="before_signup"?"Sobald die Anmeldung öffnet, kannst du hier freie Stunden anklicken."
     :EV.status==="locked"?"Der Plan ist festgeschrieben.":"Eintragen ist nur während des Anmeldefensters möglich.";

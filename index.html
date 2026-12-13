@@ -72,7 +72,7 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
   <div class="hero">
     <div class="inner">
       <h1>Wir fahren<br>im <span class="accent">Rundlauf.</span></h1>
-      <p class="lead">Ein Team, ein Zeitplan. Vom Sprit-Fenster bis zur letzten Boxenstopp-Runde — jeder Stint ist verzeichnet, jede Übergabe nachvollziehbar.</p>
+      <p class="lead">Ein Team, ein Zeitplan. Vom Sprit-Fenster bis zur letzten Boxenstopp-Runde ist jeder Stint verzeichnet und jede Übergabe nachvollziehbar.</p>
       <div class="stats">
         <div><div class="n" id="heroDur">24h</div><div class="l" id="heroTrack">Spa-Francorchamps</div></div>
         <div><div class="n" id="heroDrivers">—</div><div class="l">Fahrer im Kader</div></div>
@@ -107,7 +107,7 @@ a.panel:hover .go{color:var(--vi);text-decoration:underline}
     </a>
     <a class="panel" href="sprit/">
       <h2>Sprit-Rechner</h2>
-      <p class="desc">Rundenzeit, Tankgröße rein — Boxenstopps automatisch raus.</p>
+      <p class="desc">Rundenzeit und Tankgröße rein, Boxenstopps automatisch raus.</p>
       <span class="go">Zum Sprit-Rechner <span class="arrow">→</span></span>
     </a>
     <a class="panel" href="meine-stints/">
@@ -143,7 +143,7 @@ fetch("api/drivers",{credentials:"same-origin"}).then(r=>r.ok?r.json():[]).catch
 fetch("api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null).then(u=>{
   if(!u||u.role!=="admin")return;
   const t=document.getElementById("tool4");
-  t.outerHTML='<a class="panel" href="admin/"><h2>Admin</h2><p class="desc">Kader, Fahrernummern, Discord-Verknüpfung — und der Hebel, der ein Rennen von Entwurf zu festgeschrieben bringt.</p><span class="go">Zum Admin-Panel <span class="arrow">→</span></span></a>';
+  t.outerHTML='<a class="panel" href="admin/"><h2>Admin</h2><p class="desc">Kader, Fahrernummern, Discord-Verknüpfung und der Hebel, der ein Rennen von Entwurf zu festgeschrieben bringt.</p><span class="go">Zum Admin-Panel <span class="arrow">→</span></span></a>';
   // the entrance animation already ran on the old #tool4 placeholder before this swap,
   // so the fresh node still sits at the CSS opacity:0 default — reveal it here instead
   document.querySelector('.pitboard a[href="admin/"]').style.opacity=1;

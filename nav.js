@@ -134,7 +134,7 @@
     navRight.appendChild(box);
     var authErr=new URLSearchParams(location.search).get("error");
     if(authErr==="steam"){alert("Diese Steam-ID ist schon mit einem anderen Konto verknüpft.");history.replaceState(null,"",location.pathname);}
-    if(authErr==="twitch"){alert("Twitch-Verknüpfung fehlgeschlagen — entweder abgebrochen oder der Account ist schon mit einem anderen Konto verknüpft.");history.replaceState(null,"",location.pathname);}
-    if(authErr==="discord"){alert("Discord-Verknüpfung fehlgeschlagen — entweder abgebrochen oder der Account ist schon mit einem anderen Konto verknüpft.");history.replaceState(null,"",location.pathname);}
+    if(authErr==="twitch"){alert("Twitch-Verknüpfung fehlgeschlagen. Entweder abgebrochen, oder der Account ist schon mit einem anderen Konto verknüpft.");history.replaceState(null,"",location.pathname);}
+    if(authErr==="discord"){alert("Discord-Verknüpfung fehlgeschlagen. Entweder abgebrochen, oder der Account ist schon mit einem anderen Konto verknüpft.");history.replaceState(null,"",location.pathname);}
   });
 })();

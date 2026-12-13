@@ -126,7 +126,7 @@ dialog .row{display:flex;gap:10px;margin-top:8px;align-items:center}
     <label for="fs">Steam-ID (SteamID64)</label><input id="fs" placeholder="76561198000000000">
     <div class="hint">Mit oder ohne S, sie wird automatisch auf S + 17 Ziffern gesetzt. Ein leeres Feld löst die Verknüpfung.</div>
     <label for="ft">Twitch-Nutzername</label><input id="ft" placeholder="z. B. thebenniblue_tv">
-    <div class="hint">Nur der Nutzername, kein Link nötig. Manuelle Verknüpfung — ersetzt die eigene Twitch-Anmeldung des Fahrers, falls vorhanden. Ein leeres Feld löst die Verknüpfung.</div>
+    <div class="hint">Nur der Nutzername, kein Link nötig. Manuelle Verknüpfung, ersetzt die eigene Twitch-Anmeldung des Fahrers, falls vorhanden. Ein leeres Feld löst die Verknüpfung.</div>
     <label for="fr">Rolle</label><select id="fr"><option value="driver">Fahrer</option><option value="admin">Admin</option></select>
     <label class="row" id="far"><input type="checkbox" id="fa" style="width:auto"> Konto aktiv</label>
     <label for="fp" id="fpLabel">Temporäres Passwort</label>
@@ -227,7 +227,7 @@ $("genPw").onclick=()=>{
 function showTempPassword(pw,username){
   if(!pw)return;
   $("tempPw").hidden=false;
-  $("tempPw").innerHTML="Temporäres Passwort für <b>"+username+"</b> — einmalig sichtbar, jetzt weitergeben: <code>"+pw+"</code>";
+  $("tempPw").innerHTML="Temporäres Passwort für <b>"+username+"</b>, einmalig sichtbar, jetzt weitergeben: <code>"+pw+"</code>";
 }
 async function toggle(u){try{await api("/api/admin/users/"+u.id,{method:"PATCH",body:JSON.stringify({active:!u.active})});load()}catch(e){alert(e.message)}}
 $("new").onclick=()=>openEdit(null);
