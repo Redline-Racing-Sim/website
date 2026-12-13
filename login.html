@@ -46,6 +46,9 @@ h1{margin:0 0 6px;font-family:var(--disp);font-weight:700;text-transform:upperca
   transition:border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
 .field input::placeholder{color:rgba(255,255,255,.4)}
 .field input:focus{border-color:rgba(251,14,18,.5);background:rgba(255,255,255,.09);box-shadow:0 0 0 3px rgba(251,14,18,.18)}
+.remember{display:flex;align-items:center;gap:8px;margin:0 0 18px;text-align:left}
+.remember input{width:16px;height:16px;accent-color:var(--cy);cursor:pointer}
+.remember label{font-size:.88rem;color:rgba(255,255,255,.9);cursor:pointer}
 .box>*:not(.pulse),.box .btn.go{opacity:0}
 </style>
 <link rel="stylesheet" href="shared.css">
@@ -81,6 +84,10 @@ h1{margin:0 0 6px;font-family:var(--disp);font-weight:700;text-transform:upperca
         <label for="password">Passwort</label>
         <input type="password" id="password" name="password" autocomplete="current-password" required>
       </div>
+      <div class="remember">
+        <input type="checkbox" id="remember" name="remember">
+        <label for="remember">Angemeldet bleiben</label>
+      </div>
       <button class="btn go" type="submit">Anmelden</button>
     </form>
     <div class="foot">
@@ -102,9 +109,10 @@ form.addEventListener("submit",async e=>{
   msg.classList.remove("show");
   const username=document.getElementById("username").value.trim();
   const password=document.getElementById("password").value;
+  const remember=document.getElementById("remember").checked;
   if(!username||!password){showError("Benutzername und Passwort erforderlich.");return;}
   try{
-    const r=await fetch("/api/auth/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password})});
+    const r=await fetch("/api/auth/login",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({username,password,remember})});
     const d=await r.json().catch(()=>({}));
     if(!r.ok){showError(d.error||"Anmeldung fehlgeschlagen.");return;}
     location.href="/";

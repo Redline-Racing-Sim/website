@@ -143,7 +143,7 @@ const cookies = req => Object.fromEntries((req.headers.cookie || "").split(/;\s*
   const i = c.indexOf("="); return [c.slice(0, i), decodeURIComponent(c.slice(i + 1))];
 }));
 const setCookie = (res, name, value, maxAge) => {
-  const c = `${name}=${encodeURIComponent(value)}; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=${maxAge}`;
+  const c = `${name}=${encodeURIComponent(value)}; HttpOnly; Secure; SameSite=Lax; Path=/` + (maxAge == null ? "" : `; Max-Age=${maxAge}`);
   res.setHeader("Set-Cookie", [].concat(res.getHeader("Set-Cookie") || [], c));
 };
 const requireAdmin = user => {
@@ -256,7 +256,7 @@ async function passwordLogin(req, res) {
   const ok = await bcrypt.compare(password, u?.password_hash || DUMMY_PASSWORD_HASH);
   if (!u || !u.password_hash || !ok) return json(res, 401, { error: "Benutzername oder Passwort falsch." });
   if (!u.active) return json(res, 403, { error: "Konto ist deaktiviert." });
-  setCookie(res, "crtg_session", makeSession(u.id), 7 * 86400);
+  setCookie(res, "crtg_session", makeSession(u.id), b.remember ? 30 * 86400 : null);
   return json(res, 200, { ok: true });
 }
 
