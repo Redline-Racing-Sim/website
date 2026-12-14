@@ -248,6 +248,8 @@ $("f").onsubmit=async e=>{
     if(d.temp_password){
       showTempPassword(d.temp_password,d.username);
       editId=targetId;$("far").hidden=false;$("ttl").textContent="Fahrer bearbeiten";
+      $("fu").value=d.username;
+      $("fuHint").textContent="Leer lassen, um den aktuellen Benutzernamen zu behalten.";
       $("fp").value="";$("fpLabel").textContent="Neues Passwort setzen";$("fp").placeholder="leer lassen → Passwort bleibt wie es ist";
       load();
     }else{

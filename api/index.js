@@ -440,6 +440,8 @@ async function adminUsers(req, res, url, id) {
     const cur = (await q("select * from users where id=$1", [id])).rows[0];
     if (!cur) throw new HttpErr(404, "Fahrer nicht gefunden.");
     const v = clean({ ...cur, ...b });
+    // A username is how a driver logs in; never let an empty submission silently wipe it.
+    if (!v.username) v.username = cur.username;
     if (cur.role === "admin" && cur.active && (v.role !== "admin" || !v.active)) {
       const n = (await q("select count(*) from users where role='admin' and active and id<>$1", [id])).rows[0].count;
       if (+n === 0) throw new HttpErr(409, "Es muss mindestens ein aktiver Admin bleiben.");
