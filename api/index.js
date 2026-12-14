@@ -26,6 +26,7 @@ const init = () => (ready ||= q(`create table if not exists users (
   .then(() => q(`alter table users add column if not exists password_hash text`))
   .then(() => q(`alter table users add column if not exists avatar_url text`))
   .then(() => q(`alter table users add column if not exists must_change_password boolean not null default false`))
+  .then(() => q(`alter table users add column if not exists calendar_token text unique`))
   .then(() => q(`create table if not exists stint_plans (
   id serial primary key,
   name text,
@@ -413,6 +414,57 @@ async function twitchStatus(res) {
   });
   list.sort((a, b) => (b.live - a.live) || a.display_name.localeCompare(b.display_name));
   return json(res, 200, list);
+}
+
+// Persönlicher Kalender-Feed (iCalendar/.ics): abonnierbar in Apple Kalender (webcal) und
+// Google Kalender (per URL), zeigt die zugewiesenen Stints des Fahrers. Der Token im Link ist
+// die einzige Zugriffskontrolle — kein Login beim Abonnieren, genau wie bei jedem Kalender-Feed.
+function icsEscape(s) {
+  return String(s ?? "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+}
+function icsDate(d) {
+  return new Date(d).toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+}
+async function ensureCalendarToken(user) {
+  if (user.calendar_token) return user.calendar_token;
+  const token = crypto.randomBytes(16).toString("hex");
+  await q("update users set calendar_token=$1 where id=$2", [token, user.id]);
+  return token;
+}
+async function myCalendarInfo(req, res, user) {
+  if (!user) throw new HttpErr(401, "Nicht angemeldet.");
+  const token = await ensureCalendarToken(user);
+  return json(res, 200, { token });
+}
+async function calendarFeed(res, token) {
+  const u = (await q("select id from users where calendar_token=$1", [token])).rows[0];
+  if (!u) throw new HttpErr(404, "Kalender nicht gefunden.");
+  const rows = (await q(`select s.number, s.start_at, s.end_at, e.id as event_id, e.name, e.track
+    from stints s join events e on e.id = s.event_id
+    where s.assigned_user_id=$1 and e.status <> 'cancelled'
+    order by s.start_at`, [u.id])).rows;
+  const lines = [
+    "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Redline Racing Sim//Stints//DE",
+    "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
+    "X-WR-CALNAME:" + icsEscape("Redline Racing Sim \u2013 Meine Stints"),
+  ];
+  for (const r of rows) {
+    lines.push(
+      "BEGIN:VEVENT",
+      "UID:stint-" + r.event_id + "-" + r.number + "@redline-racing-sim",
+      "DTSTAMP:" + icsDate(new Date()),
+      "DTSTART:" + icsDate(r.start_at),
+      "DTEND:" + icsDate(r.end_at),
+      "SUMMARY:" + icsEscape("Stint #" + r.number + " \u2013 " + r.name),
+      "LOCATION:" + icsEscape(r.track),
+      "END:VEVENT",
+    );
+  }
+  lines.push("END:VCALENDAR");
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
+  res.statusCode = 200;
+  res.end(lines.join("\r\n") + "\r\n");
 }
 
 // Admin: Fahrer verwalten
@@ -1039,6 +1091,9 @@ export default async function handler(req, res) {
       const r = await q("update users set car_number=$1 where id=$2 returning *", [n, user.id]);
       return json(res, 200, pub(r.rows[0]));
     }
+    if (path === "/api/me/calendar" && req.method === "GET") return await myCalendarInfo(req, res, user);
+    const cal = path.match(/^\/api\/calendar\/([a-f0-9]{32})\.ics$/);
+    if (cal && req.method === "GET") return await calendarFeed(res, cal[1]);
     if (path === "/api/me") return user ? json(res, 200, pub(user)) : json(res, 401, { error: "Nicht angemeldet." });
     if (path === "/api/me/password" && req.method === "POST") return await changeOwnPassword(req, res, user);
     if (path === "/api/auth/steam") return steamLogin(req, res, user);

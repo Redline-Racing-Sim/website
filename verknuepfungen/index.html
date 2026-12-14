@@ -62,6 +62,16 @@
         <p class="status" id="discordStatus">Lädt …</p>
         <a class="go" id="discordAction" href="../api/auth/discord">Verknüpfen</a>
       </div>
+      <div class="linkCard linked" id="cardCalIos">
+        <h3>iOS-Kalender</h3>
+        <p class="status">Trägt zugewiesene Stints automatisch als Termine ein, sobald du dich im Stintplaner einträgst.</p>
+        <a class="go" id="calIosAction" href="#">Abonnieren</a>
+      </div>
+      <div class="linkCard linked" id="cardCalGoogle">
+        <h3>Google-Kalender</h3>
+        <p class="status">Gleicher Feed wie beim iOS-Kalender, aktualisiert sich von selbst.</p>
+        <a class="go" id="calGoogleAction" href="#" target="_blank" rel="noopener">Abonnieren</a>
+      </div>
     </div>
   </div>
 </main>
@@ -104,6 +114,13 @@ fetch("../api/me",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch
   }else{
     document.getElementById("discordStatus").textContent="Noch nicht verknüpft.";
   }
+});
+
+fetch("../api/me/calendar",{credentials:"same-origin"}).then(r=>r.ok?r.json():null).catch(()=>null).then(d=>{
+  if(!d)return;
+  const icsUrl=location.origin+"/api/calendar/"+d.token+".ics";
+  document.getElementById("calIosAction").href=icsUrl.replace(/^https?:/,"webcal:");
+  document.getElementById("calGoogleAction").href="https://calendar.google.com/calendar/render?cid="+encodeURIComponent(icsUrl);
 });
 
 if(reduced){
