@@ -439,23 +439,24 @@ async function myCalendarInfo(req, res, user) {
 async function calendarFeed(res, token) {
   const u = (await q("select id from users where calendar_token=$1", [token])).rows[0];
   if (!u) throw new HttpErr(404, "Kalender nicht gefunden.");
-  const rows = (await q(`select s.number, s.start_at, s.end_at, e.id as event_id, e.name, e.track
+  const rows = (await q(`select distinct e.id as event_id, e.start_at, e.duration_minutes, e.name, e.track
     from stints s join events e on e.id = s.event_id
     where s.assigned_user_id=$1 and e.status in ('locked','done')
-    order by s.start_at`, [u.id])).rows;
+    order by e.start_at`, [u.id])).rows;
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Redline Racing Sim//Stints//DE",
     "CALSCALE:GREGORIAN", "METHOD:PUBLISH",
     "X-WR-CALNAME:" + icsEscape("Redline Racing Sim \u2013 Meine Stints"),
   ];
   for (const r of rows) {
+    const end_at = new Date(r.start_at.getTime() + r.duration_minutes * 60000);
     lines.push(
       "BEGIN:VEVENT",
-      "UID:stint-" + r.event_id + "-" + r.number + "@redline-racing-sim",
+      "UID:event-" + r.event_id + "@redline-racing-sim",
       "DTSTAMP:" + icsDate(new Date()),
       "DTSTART:" + icsDate(r.start_at),
-      "DTEND:" + icsDate(r.end_at),
-      "SUMMARY:" + icsEscape("Stint #" + r.number + " \u2013 " + r.name),
+      "DTEND:" + icsDate(end_at),
+      "SUMMARY:" + icsEscape(r.name),
       "LOCATION:" + icsEscape(r.track),
       "END:VEVENT",
     );
