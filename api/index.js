@@ -441,7 +441,7 @@ async function calendarFeed(res, token) {
   if (!u) throw new HttpErr(404, "Kalender nicht gefunden.");
   const rows = (await q(`select s.number, s.start_at, s.end_at, e.id as event_id, e.name, e.track
     from stints s join events e on e.id = s.event_id
-    where s.assigned_user_id=$1 and e.status <> 'cancelled'
+    where s.assigned_user_id=$1 and e.status in ('locked','done')
     order by s.start_at`, [u.id])).rows;
   const lines = [
     "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Redline Racing Sim//Stints//DE",
