@@ -69,8 +69,8 @@
       </div>
       <div class="linkCard linked" id="cardCalGoogle">
         <h3>Google-Kalender</h3>
-        <p class="status">Einmal einrichten, dann landet jedes Rennen mit deinem Stint automatisch im Kalender, sobald der Stintplan steht. Kostenlos, keine Anmeldung nötig.</p>
-        <a class="go" id="calGoogleAction" href="#" target="_blank" rel="noopener">Hinzufügen</a>
+        <p class="status" id="calGoogleStatus">Einmal einrichten, dann landet jedes Rennen mit deinem Stint automatisch im Kalender, sobald der Stintplan steht. Kostenlos, keine Anmeldung nötig.</p>
+        <a class="go" id="calGoogleAction" href="#" target="_blank" rel="noopener">Link kopieren &amp; hinzufügen</a>
       </div>
     </div>
   </div>
@@ -120,7 +120,13 @@ fetch("../api/me/calendar",{credentials:"same-origin"}).then(r=>r.ok?r.json():nu
   if(!d)return;
   const icsUrl=location.origin+"/api/calendar/"+d.token+".ics";
   document.getElementById("calIosAction").href=icsUrl.replace(/^https?:/,"webcal:");
-  document.getElementById("calGoogleAction").href="https://calendar.google.com/calendar/render?cid="+icsUrl.replace(/^https?:/,"webcal:");
+  const googleAction=document.getElementById("calGoogleAction");
+  googleAction.href="https://calendar.google.com/calendar/u/0/r/settings/addbyurl";
+  googleAction.addEventListener("click",()=>{
+    navigator.clipboard?.writeText(icsUrl).then(()=>{
+      document.getElementById("calGoogleStatus").textContent="Link kopiert. Im neuen Tab unter \"URL des Kalenders\" einfügen und auf \"Kalender hinzufügen\" klicken.";
+    });
+  });
 });
 
 if(reduced){
