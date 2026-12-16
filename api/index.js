@@ -1081,7 +1081,7 @@ export default async function handler(req, res) {
     if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32) throw new HttpErr(500, "SESSION_SECRET fehlt oder ist kürzer als 32 Zeichen.");
     await init();
     if (path === "/api/auth/login" && req.method === "POST") return await passwordLogin(req, res);
-    const mutating = req.method !== "GET";
+    const mutating = req.method !== "GET" && req.method !== "HEAD";
     if (mutating && !/application\/json/.test(req.headers["content-type"] || "")) throw new HttpErr(415, "JSON erwartet.");
     if (path === "/api/auth/logout" && req.method === "POST") { setCookie(res, "crtg_session", "", 0); return json(res, 200, { ok: true }); }
     const user = await currentUser(req);
@@ -1094,7 +1094,7 @@ export default async function handler(req, res) {
     }
     if (path === "/api/me/calendar" && req.method === "GET") return await myCalendarInfo(req, res, user);
     const cal = path.match(/^\/api\/calendar\/([a-f0-9]{32})\.ics$/);
-    if (cal && req.method === "GET") return await calendarFeed(res, cal[1]);
+    if (cal && (req.method === "GET" || req.method === "HEAD")) return await calendarFeed(res, cal[1]);
     if (path === "/api/me") return user ? json(res, 200, pub(user)) : json(res, 401, { error: "Nicht angemeldet." });
     if (path === "/api/me/password" && req.method === "POST") return await changeOwnPassword(req, res, user);
     if (path === "/api/auth/steam") return steamLogin(req, res, user);
