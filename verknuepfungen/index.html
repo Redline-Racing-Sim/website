@@ -120,7 +120,7 @@ fetch("../api/me/calendar",{credentials:"same-origin"}).then(r=>r.ok?r.json():nu
   if(!d)return;
   const icsUrl=location.origin+"/api/calendar/"+d.token+".ics";
   document.getElementById("calIosAction").href=icsUrl.replace(/^https?:/,"webcal:");
-  document.getElementById("calGoogleAction").href="https://calendar.google.com/calendar/render?cid="+encodeURIComponent(icsUrl);
+  document.getElementById("calGoogleAction").href="https://calendar.google.com/calendar/render?cid="+icsUrl.replace(/^https?:/,"webcal:");
 });
 
 if(reduced){
